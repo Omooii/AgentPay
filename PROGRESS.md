@@ -56,6 +56,44 @@
   explorer links; dashboard (`index.html`) now shows the live state from
   `agentpay.config.json` + `demo-results.json` (no code change needed).
 
+## Audit fixes — applied 2 Dec 2026 (same morning, after Tatang asked for a professional-grade audit)
+
+- Audit verdict was **FIX FIRST** (`AUDIT.md`: 0 Critical, 0 High, 3 Low,
+  10 Info). Fixes applied by the build team, fork-validated, **no live
+  transaction sent, nothing deployed**:
+  - **A-01 (must-fix):** `ZeroMerchant` error + `if (inv.merchant == address(0))
+    revert ZeroMerchant();` in `payInvoice` (after the payer check).
+  - **A-04 (must-fix):** `ZeroAmount` error + `if (inv.amount == 0) revert
+    ZeroAmount();`
+  - **A-09:** `InvoicePaid` now carries indexed `sessionId` (merchant
+    non-indexed to stay within the 3-topic limit); emit updated. Demo script
+    does not decode the event — verified by grep.
+  - **A-07:** `agent/demo.mjs` `agentPays` now verifies off-chain before
+    submitting: merchant EIP-712 signature (`viem.verifyTypedData`), invoice
+    expiry, payer match, merchant allowlist, `invoiceId` recomputation,
+    zero-merchant / zero-amount.
+  - **Demo amounts parameterizable:** `DEMO_INV1` / `DEMO_INV2` (decimal tUSD8,
+    defaults 2.50 / 1.00); balance guard is now the actual spend, not the cap.
+  - **Docs:** A-08 fixed (`paymentOf` → `getPayment`, event signature) in
+    README + CONCEPT; new README threat-model section (A-02 self-deal, A-03
+    revoke window, A-10 no pause, A-11 exact allowance, A-05/A-06 token
+    assumption, A-13 throwaway agent key).
+- Tests: A-01/A-04 PoCs converted to regression tests (same setup, now assert
+  the revert; old tests renamed, not deleted); `A-01_BlockedWhenMerchantRestricted`
+  now expects `ZeroMerchant`; new `testAudit_A09_InvoicePaidCarriesSessionId`.
+- **Validation:** `forge build` clean; `forge test --fork-url
+  https://rpc-test.qday.info` → **42 passed, 0 failed, 0 skipped** (19 unit +
+  18 audit PoC + 2 fork + 3 audit fork). Mock anvil dry-runs of the fixed demo:
+  defaults (spent 3.50) and `DEMO_INV1=1.00 DEMO_INV2=0.50` (spent 1.50) — both
+  full passes. Live `demo-results.json` (chain 44005) backed up and restored
+  byte-identical (md5 `384f82c41a2b2dce18f07f421db61254`).
+- **Repo code is now the FIXED version; the live deployment (0x49C1…) is the
+  pre-fix bytecode.** Redeploy + re-demo size is the owner's decision, still
+  pending. Remaining budget unchanged: 0.898 tQDAY / 1.50 tUSD8.
+- Repo + Pages went live in parallel (Tatang created `AgentPay` 09:01 WIB;
+  23 files pushed, commit 15a1b840 + README fix e0e72857; Pages live at
+  https://omooii.github.io/AgentPay/, verified HTTP 200).
+
 ## Next steps (in order)
 
 1. ~~Tatang runs the Discord faucet → verify balances~~ DONE.
@@ -65,11 +103,19 @@
    PIL-frames + ffmpeg concat, verbatim live output, frames visually checked;
    one fix applied after the check: the Token line now shows the real tUSD8
    address instead of a redaction artifact).
-5. Ask Tatang to create GitHub repo `AgentPay` → push contents → enable Pages
-   (repo root) → verify dashboard live.
-6. Prepare DoraHacks submission package (repo link, demo link, video, docs);
+5. ~~Tatang creates GitHub repo `AgentPay` → push contents → enable Pages~~
+   DONE 2 Dec 09:01–09:09 WIB (repo created by Tatang; 23 files pushed;
+   Pages live at https://omooii.github.io/AgentPay/).
+6. **OWNER DECISION PENDING: redeploy the fixed contract + re-demo size.**
+   Options: (a) redeploy + small re-demo `DEMO_INV1=1.00 DEMO_INV2=0.50`
+   (spends exactly the remaining 1.50 tUSD8, zero margin); (b) redeploy only,
+   keep the original live demo as evidence and note the redeploy in the README.
+   The re-demo script needs no code change for (a) — proven on anvil.
+7. Re-record the demo video if a live re-demo happens (the video shows the
+   pre-fix deployment); re-push the fixed code to GitHub either way.
+8. Prepare DoraHacks submission package (repo link, demo link, video, docs);
    DO NOT submit without Tatang's explicit approval for that submission.
-7. Deadline: 11 Dec 2026 15:00 WIB. Judging 12–14 Dec. Demo Day 15 Dec.
+9. Deadline: 11 Dec 2026 15:00 WIB. Judging 12–14 Dec. Demo Day 15 Dec.
 
 ## Known residual risks
 

@@ -39,15 +39,17 @@ One contract, `AgentPay` (`src/AgentPay.sol`):
   `(invoiceId, merchant, payer, amount, expiresAt, nonce)`, with
   `invoiceId = keccak256(merchant, payer, amount, expiresAt, nonce)`. No merchant
   transaction is needed, and the id is unguessable and tamper-evident.
-- **Agent verifies, then pays.** The agent script checks merchant, caps, expiry
-  and that the invoice is unpaid, then calls `payInvoice(sessionId, invoice,
-  signature)`. The contract re-checks everything and pulls **exactly** the signed
-  amount from the payer via ERC-20 allowance to the merchant.
+- **Agent verifies, then pays.** The agent script verifies the merchant's
+  EIP-712 signature, invoice expiry, payer match and merchant allowlist
+  off-chain, checks caps and that the invoice is unpaid, then calls
+  `payInvoice(sessionId, invoice, signature)`. The contract re-checks
+  everything and pulls **exactly** the signed amount from the payer via
+  ERC-20 allowance to the merchant.
 - **The agent never holds funds or the user's key.** Money stays in the user's
   wallet; the agent's key can only trigger payments inside the session rules, and
   only pays gas for its own calls.
-- **Receipts.** Every payment emits `InvoicePaid(invoiceId, payer, merchant,
-  agent, amount)` and is queryable via `paymentOf(invoiceId)`.
+- **Receipts.** Every payment emits `InvoicePaid(invoiceId, sessionId, payer, merchant,
+  agent, amount)` and is queryable via `getPayment(invoiceId)`.
 
 This fixes the Checkout hole at the root: a payment succeeds only for the exact
 signed amount, to the signed merchant, from the session's payer, inside the
@@ -85,6 +87,10 @@ Agent ──verify → payInvoice───────────┘──▶ m
    - pay after the payer revokes the session → `SessionIsRevoked`
 5. Final state: session spent 3.50 / 10.00 tUSD8, merchant received 3.50 tUSD8.
    Results (tx hashes, explorer links) land in `demo-results.json`.
+
+   Invoice amounts default to 2.50 / 1.00 tUSD8 and can be overridden without
+   code changes: `DEMO_INV1=1.00 DEMO_INV2=0.50 node agent/demo.mjs` (spends
+   1.50 total — the size of a re-demo on the remaining faucet funds).
 
 Dry-run the same script locally first: start `anvil --hardfork shanghai --port 8555`,
 then `AEVUM_RPC=http://127.0.0.1:8555 node agent/demo.mjs --mock`.
@@ -184,6 +190,32 @@ of deterministic `CREATE` addressing, not a shared contract.
   payments, and the allowance can be reset to zero by the payer at any time.
 - Demo merchant is a throwaway key; a production merchant would sign quotes
   from its own backend.
+
+## Threat model (audit, 2 Dec 2026)
+
+Audited line-by-line with Foundry PoCs (see `AUDIT.md`): 0 Critical, 0 High,
+3 Low, 10 Informational. Fixes A-01/A-04/A-07/A-08/A-09 applied 2 Dec 2026
+(see `AUDIT.md` §7 and `PROGRESS.md`). The properties below are design
+decisions, documented so nobody mistakes them for oversights:
+
+- **Any-merchant sessions (A-02).** A session with `merchant == address(0)`
+  lets a compromised agent key sign invoices naming itself as merchant and pay
+  them, up to the caps. Prefer merchant-restricted sessions; keep any-merchant
+  sessions small-capped and short-lived.
+- **Revoke front-running (A-03).** Revocation blocks only payments mined after
+  it. A payment already in flight when the payer revokes can still land. Caps
+  bound the loss; there is no commit/reveal or timelock in this version.
+- **No global pause (A-10).** There is no owner or admin. Incident response is
+  each payer revoking their own session (and resetting their allowance to zero).
+- **Allowance (A-11).** Approve exactly the sum of active session caps, never
+  an infinite allowance. The demo approves exactly the session cap.
+- **Token assumption (A-05/A-06).** AgentPay assumes a standard ERC-20 whose
+  `transferFrom` returns `bool` and moves the exact amount. Fee-on-transfer,
+  rebasing, and non-bool-returning (USDT-style) tokens are unsupported; tUSD8
+  was verified exact and bool-returning on a fork.
+- **Agent key (A-13).** The demo agent key is a fresh throwaway per run and is
+  not persisted. Losing it orphans the session (funds stay safe); the payer
+  revokes and recreates.
 
 ## Roadmap
 

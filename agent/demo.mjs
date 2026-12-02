@@ -2,12 +2,14 @@
 // session, show the receipt, then prove the guards by breaking the rules.
 // Usage:
 //   node demo.mjs                          # Aevum testnet (needs faucet funds + a deployed AgentPay)
+//   DEMO_INV1=1.00 DEMO_INV2=0.50 node demo.mjs   # smaller invoices (e.g. re-demo on the remaining 1.50 tUSD8)
 //   AEVUM_RPC=http://127.0.0.1:8555 node demo.mjs --mock   # local anvil dry-run
 // Writes demo-results.json with every tx hash + explorer link.
 // The payer is the task wallet on live; on --mock it is anvil's default account.
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { verifyTypedData } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import {
   AEVUM,
@@ -18,6 +20,7 @@ import {
   ERC20_ABI,
   INVOICE_TYPES,
   makeInvoice,
+  invoiceIdOf,
   loadPayer,
   freshAccount,
   publicClient,
@@ -35,6 +38,21 @@ const AGENTPAY_ABI = loadAbi();
 
 const results = { chain: null, agentPay: null, txs: [], negatives: [], ok: false };
 let chainId = 0; // module-level so note() (defined below) can see it
+
+// Demo invoice amounts, in decimal tUSD8 (max 6 dp). Defaults 2.50 / 1.00.
+// Override for a small re-demo without code changes, e.g.:
+//   DEMO_INV1=1.00 DEMO_INV2=0.50 node demo.mjs   (spends 1.50 total)
+function parseUsd8(envName, def) {
+  const raw = process.env[envName] ?? def;
+  const [whole, frac = ""] = String(raw).split(".");
+  if (!/^\d+$/.test(whole) || !/^\d{0,6}$/.test(frac)) {
+    throw new Error(`${envName} must be a decimal tUSD8 amount (max 6 dp), got ${raw}`);
+  }
+  return BigInt(whole) * 1_000_000n + BigInt((frac + "000000").slice(0, 6));
+}
+const INV1 = parseUsd8("DEMO_INV1", "2.50");
+const INV2 = parseUsd8("DEMO_INV2", "1.00");
+const DEMO_SPEND = INV1 + INV2;
 const log = (...a) => console.log(...a);
 const note = (label, hash, extra = "") =>
   log(`  ${label.padEnd(28)} ${hash}${chainId === 44005 ? "  " + txLink(hash) : ""}${extra ? "  " + extra : ""}`);
@@ -103,9 +121,10 @@ async function main() {
     pub.readContract({ address: token, abi: ERC20_ABI, functionName: fn, args });
   const payerTusd8 = await readToken("balanceOf", [payer.address]);
   log(`Payer tUSD8 balance: ${fmtUsd8(payerTusd8)}`);
-  // Live faucet gives 5.0 tUSD8; the demo spends 2.50 + 1.00 = 3.50.
-  // (The session cap is 10 for demonstration; allowance may exceed balance.)
-  if (payerTusd8 < 3_500_000n) throw new Error("payer needs >= 3.50 tUSD8 for the demo (2.50 + 1.00)");
+  // The demo spends INV1 + INV2 (defaults 2.50 + 1.00 = 3.50; override with
+  // DEMO_INV1 / DEMO_INV2). The guard is the actual spend, not the cap:
+  // the live faucet only gives 5.0 tUSD8 while the session cap is 10.
+  if (payerTusd8 < DEMO_SPEND) throw new Error(`payer needs >= ${fmtUsd8(DEMO_SPEND)} tUSD8 for the demo (${fmtUsd8(INV1)} + ${fmtUsd8(INV2)})`);
 
   // 1. Fund the agent with gas (0.05 tQDAY / ETH).
   const fundHash = await payerWallet.sendTransaction({ to: agent.address, value: 50_000_000_000_000_000n, type: "legacy" });
@@ -151,6 +170,25 @@ async function main() {
     if (Number(session.expiresAt) <= Math.floor(Date.now() / 1000)) throw new Error("session expired");
     if (inv.amount > session.capPerPayment) throw new Error("invoice exceeds per-payment cap");
     if (session.spent + inv.amount > session.capTotal) throw new Error("invoice exceeds total cap");
+    // Off-chain verification BEFORE submitting (A-07 audit fix): the contract
+    // re-checks everything, but verifying here saves the agent gas on invalid
+    // invoices (~42,457 gas per reverted payInvoice) and surfaces the real
+    // reason instead of a bare revert.
+    const ZERO = "0x0000000000000000000000000000000000000000";
+    if (inv.merchant.toLowerCase() === ZERO) throw new Error("invoice merchant is zero address");
+    if (inv.amount === 0n) throw new Error("invoice amount is zero");
+    if (inv.payer.toLowerCase() !== payer.address.toLowerCase()) throw new Error("invoice payer mismatch");
+    if (Math.floor(Date.now() / 1000) > Number(inv.expiresAt)) throw new Error("invoice expired");
+    if (session.merchant.toLowerCase() !== ZERO && inv.merchant.toLowerCase() !== session.merchant.toLowerCase()) {
+      throw new Error("merchant not allowed in this session");
+    }
+    if (inv.invoiceId.toLowerCase() !== invoiceIdOf(inv).toLowerCase()) throw new Error("invoiceId does not match invoice fields");
+    const sigOk = await verifyTypedData({
+      address: inv.merchant,
+      domain: { name: "AgentPay", version: "1", chainId, verifyingContract: agentPay },
+      types: INVOICE_TYPES, primaryType: "Invoice", message: inv, signature,
+    });
+    if (!sigOk) throw new Error("merchant signature does not verify");
     const payment = await pub.readContract({
       address: agentPay, abi: AGENTPAY_ABI, functionName: "getPayment", args: [inv.invoiceId],
     });
@@ -179,14 +217,14 @@ async function main() {
     return { inv, signature };
   }
 
-  // 4. Invoice #1: 2.50 tUSD8 — agent verifies and pays.
-  log("\n— Invoice #1 (2.50 tUSD8) —");
-  const inv1 = await merchantSigns(2_500_000n, 1, "Web hosting — December");
+  // 4. Invoice #1 — agent verifies and pays.
+  log(`\n— Invoice #1 (${fmtUsd8(INV1)}) —`);
+  const inv1 = await merchantSigns(INV1, 1, "Web hosting — December");
   await agentPays(inv1.inv, inv1.signature, "Invoice #1 paid");
 
-  // 5. Invoice #2: 1.00 tUSD8 — agent verifies and pays.
-  log("\n— Invoice #2 (1.00 tUSD8) —");
-  const inv2 = await merchantSigns(1_000_000n, 2, "Domain renewal");
+  // 5. Invoice #2 — agent verifies and pays.
+  log(`\n— Invoice #2 (${fmtUsd8(INV2)}) —`);
+  const inv2 = await merchantSigns(INV2, 2, "Domain renewal");
   await agentPays(inv2.inv, inv2.signature, "Invoice #2 paid");
 
   // 6. Negative cases — each must revert with the expected guard.

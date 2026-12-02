@@ -31,15 +31,16 @@ A user creates a **scoped session** for an agent, on-chain:
   transaction needed. The quote binds `invoiceId, merchant, payer, amount,
   expiresAt, nonce`; `invoiceId = keccak256(merchant, payer, amount, expiresAt,
   nonce)`, so it is unguessable and tamper-evident.
-- The agent (an off-chain script) verifies the invoice — merchant allowed,
-  amount within caps, not expired, not already paid — then calls
-  `payInvoice(invoice, signature)`. The contract re-checks everything and pulls
-  exactly `amount` tUSD8 from the payer via allowance to the merchant.
+- The agent (an off-chain script) verifies the invoice — merchant signature
+  (EIP-712), merchant allowed, amount within caps, not expired, payer matches,
+  not already paid — then calls `payInvoice(invoice, signature)`. The contract
+  re-checks everything and pulls exactly `amount` tUSD8 from the payer via
+  allowance to the merchant.
 - The agent never holds funds and never holds the user's key. The user's money
   stays in the user's wallet; the agent's key can only trigger payments inside
   the session rules, and only pays gas for its own calls.
-- Every payment emits `InvoicePaid(invoiceId, payer, merchant, agent, amount)`
-  and is queryable via `paymentOf(invoiceId)` — the receipt.
+- Every payment emits `InvoicePaid(invoiceId, sessionId, payer, merchant, agent, amount)`
+  and is queryable via `getPayment(invoiceId)` — the receipt.
 
 ## What it fixes at the root (not a surface patch)
 

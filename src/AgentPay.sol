@@ -41,6 +41,8 @@ contract AgentPay {
     error BadInvoiceId();
     error BadSignature();
     error TransferFailed();
+    error ZeroMerchant(); // A-01 audit fix: reject invoices naming address(0) as merchant
+    error ZeroAmount(); // A-04 audit fix: reject zero-amount invoices
 
     // ------------------------------------------------------------------ types
     struct Session {
@@ -98,8 +100,9 @@ contract AgentPay {
     event SessionRevoked(uint256 indexed sessionId, address indexed payer);
     event InvoicePaid(
         bytes32 indexed invoiceId,
+        uint256 indexed sessionId,
         address indexed payer,
-        address indexed merchant,
+        address merchant,
         address agent,
         uint256 amount
     );
@@ -152,6 +155,9 @@ contract AgentPay {
     // ---------------------------------------------------------------- payments
     /// @notice Pay a merchant-signed invoice through a session. Only the
     ///         session's agent may call this, and only while every rule holds.
+    ///         Zero-merchant and zero-amount invoices are rejected outright
+    ///         (A-01/A-04 audit fixes): a garbage signature recovers to
+    ///         address(0), which must never be an acceptable merchant.
     function payInvoice(uint256 sessionId, Invoice calldata inv, bytes calldata signature) external {
         Session storage s = sessions[sessionId];
         if (s.payer == address(0)) revert SessionNotFound();
@@ -159,6 +165,8 @@ contract AgentPay {
         if (s.revoked) revert SessionIsRevoked();
         if (block.timestamp > s.expiresAt) revert SessionExpired();
         if (inv.payer != s.payer) revert NotSessionPayer();
+        if (inv.merchant == address(0)) revert ZeroMerchant();
+        if (inv.amount == 0) revert ZeroAmount();
         if (s.merchant != address(0) && inv.merchant != s.merchant) revert MerchantNotAllowed();
         if (inv.amount > s.capPerPayment) revert ExceedsPerPaymentCap();
         if (s.spent + inv.amount > s.capTotal) revert ExceedsTotalCap();
@@ -178,7 +186,7 @@ contract AgentPay {
         });
 
         if (!token.transferFrom(inv.payer, inv.merchant, inv.amount)) revert TransferFailed();
-        emit InvoicePaid(inv.invoiceId, inv.payer, inv.merchant, msg.sender, inv.amount);
+        emit InvoicePaid(inv.invoiceId, sessionId, inv.payer, inv.merchant, msg.sender, inv.amount);
     }
 
     // -------------------------------------------------------------------- views
