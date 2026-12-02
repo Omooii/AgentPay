@@ -1,0 +1,64 @@
+{
+  "chain": 44005,
+  "agentPay": "0x49c1205aecde88d2cd0122e67c7681711776bc6b",
+  "txs": [
+    {
+      "step": "fund-agent",
+      "hash": "0x7b6ddaafcfff9afb0f0a66d067ee379bf0b4a11ea9b7d21efaa77c998b0f8ffe"
+    },
+    {
+      "step": "create-session",
+      "hash": "0xa3be702620907a039c79c41ea6004d57424f503a352eeeb265692b8246006a79",
+      "sessionId": "2"
+    },
+    {
+      "step": "approve",
+      "hash": "0x1621245b90a62dafd8319c9bb77be99ab85ff9316fae7a82157057f94b0ca753"
+    },
+    {
+      "step": "Invoice #1 paid",
+      "hash": "0xe7d6a7f7ab8d10c4ffc8519382c1e501e534180f25d89c7950574a5d9a4e166d",
+      "amount": "2500000",
+      "invoiceId": "0x7100349b8c3c1e6d23b80e74284789f9329293896778fb9e64929a2c00469519"
+    },
+    {
+      "step": "Invoice #2 paid",
+      "hash": "0xc15b940d4f5fa6e5fe3a7552896aee639dcd723acae29638c90555cba5058368",
+      "amount": "1000000",
+      "invoiceId": "0x8ff58397c21b5dc73af52be69790447cef0bc889ffcc1f7b449fc0fed2f0c577"
+    },
+    {
+      "step": "revoke-session",
+      "hash": "0x3b13ee11ee8d8b1cb33a5cdd3c75902a771722e40ea49fb3b2a74cb3a3eb418b"
+    }
+  ],
+  "negatives": [
+    {
+      "label": "Double-pay invoice #1",
+      "expected": "AlreadyPaid",
+      "reverted": true,
+      "detail": "The contract function \"payInvoice\" reverted."
+    },
+    {
+      "label": "Over per-payment cap (6.00 > 5.00)",
+      "expected": "ExceedsPerPaymentCap",
+      "reverted": true,
+      "detail": "The contract function \"payInvoice\" reverted."
+    },
+    {
+      "label": "Tampered amount (2.50 → 2.60)",
+      "expected": "BadSignature",
+      "reverted": true,
+      "detail": "The contract function \"payInvoice\" reverted."
+    },
+    {
+      "label": "Pay after revoke",
+      "expected": "SessionIsRevoked",
+      "reverted": true,
+      "detail": "The contract function \"payInvoice\" reverted."
+    }
+  ],
+  "ok": true,
+  "finalSpent": "3500000",
+  "merchantReceived": "3500000"
+}

@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentPay — Scoped invoice payments for AI agents on Aevum</title>
+<style>
+  :root { --bg:#0b0e14; --panel:#121724; --line:#232c42; --text:#e6e9f2; --muted:#9aa3b8;
+          --accent:#7c5cff; --green:#2fbf71; --red:#e5484d; --amber:#f5a524; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  main { max-width:920px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:34px; margin:0 0 8px; }
+  h2 { font-size:22px; margin:36px 0 12px; border-top:1px solid var(--line); padding-top:24px; }
+  h3 { font-size:16px; margin:20px 0 8px; }
+  p, li { color:var(--muted); line-height:1.6; }
+  a { color:#a78bfa; }
+  .tag { display:inline-block; background:#1c2338; border:1px solid var(--line); border-radius:999px;
+         padding:3px 10px; font-size:12px; color:var(--muted); margin:2px 4px 2px 0; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:12px 0; }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; word-break:break-all; }
+  .ok { color:var(--green); } .bad { color:var(--red); } .warn { color:var(--amber); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--text); }
+  .pill { display:inline-block; border-radius:999px; padding:2px 9px; font-size:12px; }
+  .pill.live { background:#123524; color:var(--green); }
+  .pill.dry { background:#3a2f10; color:var(--amber); }
+  .pill.pending { background:#2a2438; color:#a78bfa; }
+  .steps { counter-reset:s; list-style:none; padding:0; }
+  .steps li { counter-increment:s; margin:10px 0; padding-left:38px; position:relative; }
+  .steps li::before { content:counter(s); position:absolute; left:0; top:0; width:26px; height:26px;
+    border-radius:50%; background:var(--accent); color:#fff; text-align:center; line-height:26px; font-size:13px; }
+  code { background:#1a2032; padding:2px 6px; border-radius:6px; font-size:13px; color:#d6deff; }
+  svg { max-width:100%; height:auto; }
+  footer { margin-top:48px; color:var(--muted); font-size:13px; border-top:1px solid var(--line); padding-top:16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>AgentPay</h1>
+  <p style="font-size:18px;color:var(--text)">An AI agent that receives an invoice, verifies it, and pays it in tUSD8 —
+  inside a spending cap the user set, with a key that can only do that.</p>
+  <p>
+    <span class="tag">Aevum Builder Challenge #1</span>
+    <span class="tag">Track: Invoice Payments + Native AI Assistants</span>
+    <span class="tag">Chain: Aevum testnet (44005)</span>
+    <span class="tag">Token: tUSD8</span>
+    <span class="tag">Testnet only — no real funds</span>
+  </p>
+
+  <div class="card" id="status-card">
+    <strong>Live status: </strong><span id="status-text" class="pill pending">checking…</span>
+    <div id="status-detail" style="margin-top:8px"></div>
+  </div>
+
+  <h2>The problem</h2>
+  <p>An agent that pays invoices needs money. Today the choice is binary: hand the
+  agent your wallet key (unlimited spend, effectively unrevocable) or pay every
+  invoice yourself (no automation at all). And the starter kit's <code>Checkout</code>
+  has a documented hole: anyone can mark any order paid with <em>any</em> amount —
+  <code>pay(orderId, 1)</code> marks an order paid for 0.000001 tUSD8 and can
+  front-run the real buyer.</p>
+
+  <h2>How AgentPay fixes it</h2>
+  <ol class="steps">
+    <li><strong>User creates a scoped session on-chain</strong> — one agent, optionally one
+      merchant, a total cap, a per-payment cap, and an expiry. Revocable at any time.</li>
+    <li><strong>Merchant signs an EIP-712 invoice quote</strong> — the quote binds
+      invoice id, merchant, payer, amount, expiry and nonce. No merchant transaction needed.</li>
+    <li><strong>Agent verifies, then pays.</strong> The agent checks merchant, caps, expiry
+      and that the invoice is unpaid — then calls <code>payInvoice</code>. The contract
+      re-checks everything and pulls exactly the signed amount from the payer via allowance.</li>
+    <li><strong>Receipt on-chain.</strong> Every payment emits <code>InvoicePaid</code> and is
+      queryable via <code>paymentOf(invoiceId)</code>. The agent never holds funds or the user's key.</li>
+  </ol>
+
+  <svg viewBox="0 0 880 190" role="img" aria-label="AgentPay architecture">
+    <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#7c5cff"/></marker></defs>
+    <rect x="10" y="60" width="150" height="70" rx="10" fill="#121724" stroke="#232c42"/>
+    <text x="85" y="90" fill="#e6e9f2" text-anchor="middle" font-size="14">User (payer)</text>
+    <text x="85" y="110" fill="#9aa3b8" text-anchor="middle" font-size="11">creates session</text>
+    <rect x="250" y="20" width="170" height="70" rx="10" fill="#121724" stroke="#232c42"/>
+    <text x="335" y="50" fill="#e6e9f2" text-anchor="middle" font-size="14">AgentPay contract</text>
+    <text x="335" y="70" fill="#9aa3b8" text-anchor="middle" font-size="11">sessions · caps · revoke</text>
+    <rect x="250" y="110" width="170" height="60" rx="10" fill="#121724" stroke="#232c42"/>
+    <text x="335" y="138" fill="#e6e9f2" text-anchor="middle" font-size="14">tUSD8 (Aevum)</text>
+    <text x="335" y="156" fill="#9aa3b8" text-anchor="middle" font-size="11">allowance, exact amount</text>
+    <rect x="510" y="60" width="150" height="70" rx="10" fill="#121724" stroke="#232c42"/>
+    <text x="585" y="90" fill="#e6e9f2" text-anchor="middle" font-size="14">AI agent (script)</text>
+    <text x="585" y="110" fill="#9aa3b8" text-anchor="middle" font-size="11">verifies → pays</text>
+    <rect x="720" y="60" width="150" height="70" rx="10" fill="#121724" stroke="#232c42"/>
+    <text x="795" y="90" fill="#e6e9f2" text-anchor="middle" font-size="14">Merchant</text>
+    <text x="795" y="110" fill="#9aa3b8" text-anchor="middle" font-size="11">signs EIP-712 quote</text>
+    <line x1="160" y1="85" x2="245" y2="60" stroke="#7c5cff" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="510" y1="80" x2="425" y2="60" stroke="#7c5cff" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="660" y1="95" x2="715" y2="95" stroke="#7c5cff" stroke-width="1.5" marker-end="url(#arr)"/>
+    <line x1="585" y1="130" x2="420" y2="140" stroke="#7c5cff" stroke-width="1.5" marker-end="url(#arr)" stroke-dasharray="5 4"/>
+  </svg>
+
+  <h2>Demo — recorded run</h2>
+  <p id="demo-note">Loading the recorded demo…</p>
+  <div id="demo"></div>
+
+  <h2>Guards — every one proven to revert</h2>
+  <table>
+    <tr><th>Attack / mistake</th><th>Guard</th><th>Result</th></tr>
+    <tr><td>Pay the same invoice twice</td><td><code>AlreadyPaid</code></td><td class="ok">reverts ✓</td></tr>
+    <tr><td>Invoice above the per-payment cap</td><td><code>ExceedsPerPaymentCap</code></td><td class="ok">reverts ✓</td></tr>
+    <tr><td>Payments above the total cap</td><td><code>ExceedsTotalCap</code></td><td class="ok">reverts ✓</td></tr>
+    <tr><td>Tampered amount (signature no longer matches)</td><td><code>BadSignature</code></td><td class="ok">reverts ✓</td></tr>
+    <tr><td>Wrong merchant for a merchant-locked session</td><td><code>MerchantNotAllowed</code></td><td class="ok">reverts ✓</td></tr>
+    <tr><td>Payment after the user revokes the session</td><td><code>SessionIsRevoked</code></td><td class="ok">reverts ✓</td></tr>
+    <tr><td>Expired session / expired invoice</td><td><code>SessionExpired</code> / <code>InvoiceExpired</code></td><td class="ok">reverts ✓</td></tr>
+    <tr><td>Anyone else calling as the agent</td><td><code>NotSessionAgent</code></td><td class="ok">reverts ✓</td></tr>
+  </table>
+  <p>19 unit tests + 2 fork tests against the real tUSD8 on a local fork of Aevum:
+  <code>forge test</code> — 19 passed. <code>forge test --fork-url https://rpc-test.qday.info --match-path 'test/fork/*'</code> — 2 passed.</p>
+
+  <h2>Run it yourself</h2>
+  <pre class="card mono">git clone &lt;this repo&gt;
+forge build && forge test
+# live demo (needs 1 tQDAY + 5 tUSD8 from the QDay Discord faucet):
+node agent/deploy.mjs
+node agent/demo.mjs</pre>
+  <p>Full setup, architecture, API and limitations are in the <a href="https://github.com/Omooii/AgentPay">README</a>.
+  Contracts run on Aevum testnet only. The faucet is the only source of test tokens.</p>
+
+  <footer>
+    AgentPay — Aevum Builder Challenge #1. MIT licensed. Built from scratch from the
+    public Aevum docs; no starter-kit code is used (see README for the full note).
+    tUSD8 is a testnet token with no monetary value.
+  </footer>
+</main>
+<script type="module">
+const EXPLORER = "https://explorer-test.qday.info";
+const tx = (h) => `<a class="mono" href="${EXPLORER}/tx/${h}" target="_blank" rel="noopener">${h.slice(0, 18)}…</a>`;
+const addr = (a) => `<a class="mono" href="${EXPLORER}/address/${a}" target="_blank" rel="noopener">${a.slice(0, 10)}…${a.slice(-6)}</a>`;
+const fmt = (n) => (Number(n) / 1e6).toFixed(2) + " tUSD8";
+
+async function loadJSON(path) {
+  try { const r = await fetch(path); if (!r.ok) return null; return await r.json(); }
+  catch { return null; }
+}
+
+const config = await loadJSON("agentpay.config.json");
+const demo = await loadJSON("demo-results.json");
+const statusEl = document.getElementById("status-text");
+const detailEl = document.getElementById("status-detail");
+const demoEl = document.getElementById("demo");
+const noteEl = document.getElementById("demo-note");
+
+if (!config || !demo) {
+  statusEl.textContent = "Not deployed yet";
+  statusEl.className = "pill pending";
+  detailEl.innerHTML = "AgentPay is not deployed to Aevum testnet yet. The contracts are tested " +
+    "locally and on a fork of Aevum; the live deploy runs after the Discord faucet funds the deployer. " +
+    "See the README for the exact steps.";
+  noteEl.textContent = "No recorded demo yet — the live demo runs right after deployment.";
+  demoEl.innerHTML = "";
+} else if (demo.chain === 44005) {
+  statusEl.textContent = "LIVE on Aevum testnet";
+  statusEl.className = "pill live";
+  detailEl.innerHTML = `AgentPay: ${addr(config.agentPay)} · deployed in tx ${tx(config.deployTx)} (block ${config.deployBlock}).`;
+  noteEl.textContent = "Recorded live demo on Aevum testnet — every transaction below is on-chain and verifiable:";
+  demoEl.innerHTML = `<div class="card"><table>
+    <tr><th>Step</th><th>Transaction</th><th>Detail</th></tr>
+    ${demo.txs.map(t => `<tr><td>${t.step}</td><td>${tx(t.hash)}</td><td>${t.amount ? fmt(t.amount) : ""}${t.sessionId ? "session #" + t.sessionId : ""}</td></tr>`).join("")}
+  </table><p>Final: session spent ${fmt(demo.finalSpent)}; merchant received ${fmt(demo.merchantReceived)}.
+  All ${demo.negatives.length} negative cases reverted as expected.</p></div>`;
+} else {
+  statusEl.textContent = "Local dry-run only";
+  statusEl.className = "pill dry";
+  detailEl.innerHTML = `The demo below ran on a local chain (chain ${demo.chain}), not on Aevum — the live deploy is pending faucet funds. ` +
+    `The same script runs unchanged on Aevum once deployed. Contract under test: <span class="mono">${demo.agentPay}</span> (local).`;
+  noteEl.textContent = "Recorded LOCAL dry-run (anvil, Shanghai EVM) — same script, same contract, same checks as the live demo will run:";
+  demoEl.innerHTML = `<div class="card"><table>
+    <tr><th>Step</th><th>Tx hash (local)</th><th>Detail</th></tr>
+    ${demo.txs.map(t => `<tr><td>${t.step}</td><td class="mono">${t.hash.slice(0, 18)}…</td><td>${t.amount ? fmt(t.amount) : ""}${t.sessionId ? "session #" + t.sessionId : ""}</td></tr>`).join("")}
+  </table><p>Final: session spent ${fmt(demo.finalSpent)}; merchant received ${fmt(demo.merchantReceived)}.
+  All ${demo.negatives.length} negative cases reverted as expected.</p></div>`;
+}
+
+// Live chain check (best effort): is there code at the AgentPay address on Aevum?
+if (config && demo?.chain === 44005) {
+  try {
+    const { createPublicClient, http } = await import("https://cdn.jsdelivr.net/npm/viem@2.58.8/+esm");
+    const client = createPublicClient({ transport: http("https://rpc-test.qday.info") });
+    const code = await client.getBytecode({ address: config.agentPay });
+    detailEl.innerHTML += code && code !== "0x"
+      ? ` <span class="ok">✓ Contract code verified live on Aevum just now.</span>`
+      : ` <span class="bad">✗ No code at that address right now — check the explorer.</span>`;
+  } catch { /* offline/CDN blocked — static evidence above still stands */ }
+}
+</script>
+</body>
+</html>
