@@ -92,8 +92,10 @@ then `AEVUM_RPC=http://127.0.0.1:8555 node agent/demo.mjs --mock`.
 ## Run it
 
 ```bash
+forge install                                              # installs forge-std (lib/ is not committed)
 forge build && forge test                                   # 19 unit tests
 forge test --fork-url https://rpc-test.qday.info --match-path 'test/fork/*'  # real tUSD8
+cd agent && npm install && cd ..                            # viem + deps for deploy/demo scripts
 node agent/deploy.mjs                                       # deploy to Aevum (needs faucet)
 node agent/demo.mjs                                         # full live demo
 ```
