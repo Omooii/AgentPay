@@ -1,13 +1,13 @@
 # AgentPay — Scoped invoice payments for AI agents on Aevum
 
-**Aevum Builder Challenge #1** · Track: Invoice Payments (+ Native AI Assistants) ·
+**[Aevum Builder Challenge #1](https://dorahacks.io/hackathon/qday/detail)** · Track: Invoice Payments (+ Native AI Assistants) ·
 Chain: Aevum testnet (44005) · Token: tUSD8 · Testnet only, no real funds.
 
 > An AI agent receives an invoice, verifies it, and pays it in tUSD8 — inside a
 > spending cap the user set, with a key that can only do that, and every payment
 > leaving a verifiable on-chain receipt.
 
-**Status (2 Dec 2026): LIVE on Aevum testnet.** AgentPay is deployed at
+**Status (2 Dec 2026): LIVE on Aevum testnet — pre-fix deployment.** AgentPay is deployed at
 [`0x49c1205aecde88d2cd0122e67c7681711776bc6b`](https://explorer-test.qday.info/address/0x49c1205aecde88d2cd0122e67c7681711776bc6b)
 (deploy tx
 [`0x9ec014ce…79061`](https://explorer-test.qday.info/tx/0x9ec014ce119f245527554f20dd1c1beb4a69463fa473757969ed9427e5b79061),
@@ -17,6 +17,19 @@ reverted as designed, session revoked — merchant received 3.50 tUSD8, verified
 on-chain. Every tx hash + explorer link is in [`demo-results.json`](demo-results.json)
 and in [Live deployment](#live-deployment). Contracts written from scratch,
 **19/19 unit tests pass**, **2/2 fork tests pass against the real tUSD8**.
+
+> **Honesty note — the live contract is the pre-fix build.** The deployment above
+> was deployed before the audit fixes landed in this repo. The fixed code
+> (reject zero-merchant and zero-amount invoices, `sessionId` in `InvoicePaid`)
+> is in the repo at commit
+> [`d1d9518c`](https://github.com/Omooii/AgentPay/commit/d1d9518c2edf456c35e37bcdab680a0cb5120517);
+> redeploying the fixed contract is pending (planned after a fresh faucet
+> claim). Until the redeploy, anything this README says about the fixes
+> describes the repo code, not the live contract.
+>
+> Remaining faucet funds: **1.50 tUSD8 / 0.898 tQDAY**. Submission deadline:
+> **11 Dec 2026, 15:00 WIB**. Demo video: **not yet uploaded**. Live
+> dashboard: https://omooii.github.io/AgentPay/
 
 ## The problem
 
@@ -49,7 +62,9 @@ One contract, `AgentPay` (`src/AgentPay.sol`):
   wallet; the agent's key can only trigger payments inside the session rules, and
   only pays gas for its own calls.
 - **Receipts.** Every payment emits `InvoicePaid(invoiceId, sessionId, payer, merchant,
-  agent, amount)` and is queryable via `getPayment(invoiceId)`.
+  agent, amount)` and is queryable via `getPayment(invoiceId)`. (The `sessionId`
+  field is in the repo code at `d1d9518c`; the live pre-fix deployment emits
+  `InvoicePaid` without it — see the honesty note above.)
 
 This fixes the Checkout hole at the root: a payment succeeds only for the exact
 signed amount, to the signed merchant, from the session's payer, inside the
@@ -125,8 +140,12 @@ Never use any other wallet for this project.
 ## Live deployment
 
 Deployed and demoed live on Aevum testnet (chain 44005) on 2 Dec 2026.
+**This is the pre-fix deployment** — it predates the audit fixes in commit
+`d1d9518c` (zero-merchant / zero-amount guards, `sessionId` in `InvoicePaid`).
+Redeploy of the fixed contract is pending, after a fresh faucet claim.
 Faucet: 1.0 tQDAY + 5.0 tUSD8 from the QDay Discord faucet (the web faucet
-cannot pay the task wallet — see [Faucet](#faucet)).
+cannot pay the task wallet — see [Faucet](#faucet)). Remaining: 1.50 tUSD8 /
+0.898 tQDAY.
 
 | Item | Value |
 | --- | --- |
@@ -195,7 +214,9 @@ of deterministic `CREATE` addressing, not a shared contract.
 
 Audited line-by-line with Foundry PoCs (see `AUDIT.md`): 0 Critical, 0 High,
 3 Low, 10 Informational. Fixes A-01/A-04/A-07/A-08/A-09 applied 2 Dec 2026
-(see `AUDIT.md` §7 and `PROGRESS.md`). The properties below are design
+in the repo (commit `d1d9518c`) — **not yet on the live deployment**, which is
+the pre-fix contract; redeploy is pending (see the honesty note above).
+See `AUDIT.md` §7 and `PROGRESS.md`. The properties below are design
 decisions, documented so nobody mistakes them for oversights:
 
 - **Any-merchant sessions (A-02).** A session with `merchant == address(0)`
