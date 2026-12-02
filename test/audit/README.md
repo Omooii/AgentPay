@@ -13,7 +13,7 @@ forge test --match-path test/audit/AuditPoC.t.sol -vv
 # - live deployment identity check (session #2 revoked, spent 3.50)
 forge test --fork-url https://rpc-test.qday.info --match-path test/audit/AuditFork.t.sol -vvv
 
-# Full suite (unit + fork + audit): 41 passed
+# Full suite (unit + fork + audit): 42 passed after post-audit fixes
 forge test --fork-url https://rpc-test.qday.info
 ```
 

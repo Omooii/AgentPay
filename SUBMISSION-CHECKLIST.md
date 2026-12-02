@@ -1,31 +1,51 @@
 # AgentPay — Submission checklist (DoraHacks, Aevum Builder Challenge #1)
 
-Deadline: Fri 11 Dec 2026 15:00 WIB. Judging 12–14 Dec. Demo Day 15 Dec 13:00 WIB (top 5 live).
-Status 2 Dec 08:44 WIB: build + tests + LIVE deploy + LIVE demo + video DONE.
-Remaining: GitHub repo (Tatang creates `AgentPay`) → push + Pages → Tatang reviews → submit.
+Deadline: 11 Dec 2026 15:00 WIB. Judging 12–14 Dec. Demo Day 15 Dec 13:00 WIB (top 5 live).
+Status rechecked 2 Dec 2026 night: build, live pre-fix deploy/demo, public repo,
+Pages dashboard, original demo recording, and draft tap-concept YouTube video exist.
+Fixed repo code passes 42/42 fork tests but is **not live yet**.
 DO NOT submit without Tatang's explicit approval for that specific submission.
 
-## Live evidence (all verified on-chain 2 Dec 2026)
-- AgentPay: 0x49c1205aecde88d2cd0122e67c7681711776bc6b (deploy tx 0x9ec014ce…79061, block 4646863)
-- Demo: session #2, invoices #1 (2.50) + #2 (1.00) paid, 4 negatives reverted, session revoked; merchant received 3.50 tUSD8 — see demo-results.json + README "Live deployment"
-- Video: agentpay-demo-video.mp4 (1280x720, ~79s, md5 dcaaab15c5aaf3890dbdc3b9266f06dc) — verbatim live terminal output, frames visually checked
-- Funds left: 0.898 tQDAY / 1.50 tUSD8 (one-shot faucet, no further claims; none needed)
+## Live evidence (verified/recorded 2 Dec 2026)
+- AgentPay pre-fix deployment: 0x49c1205aecde88d2cd0122e67c7681711776bc6b
+  (deploy tx 0x9ec014ce…79061, block 4646863, chain 44005)
+- tUSD8: 0x456569838f1d43009A91ebA4263147Afd7233483
+- Demo: session #2, invoices #1 (2.50) + #2 (1.00) paid, 4 negatives reverted,
+  session revoked; merchant received 3.50 tUSD8 — see demo-results.json
+- Original video: agentpay-demo-video.mp4 (1280x720, 78.833s, md5
+  dcaaab15c5aaf3890dbdc3b9266f06dc)
+- Draft tap-concept video: https://youtu.be/uLZhzUZRcF4 — AI machine/phone tap
+  is a concept simulation, not built NFC hardware
+- Recorded remaining funds: 0.898 tQDAY / 1.50 tUSD8
+- Public repo: https://github.com/Omooii/AgentPay
+- Dashboard: https://omooii.github.io/AgentPay/
 
-## DoraHacks submission fields (from HSK pattern — verify against the live form before submitting)
-- [ ] Build name: AgentPay
-- [ ] Tagline: Scoped, revocable invoice payments for AI agents on Aevum
-- [ ] Description: full text from README.md (problem, architecture, flow, safety)
-- [ ] GitHub repo (public): https://github.com/Omooii/AgentPay — REPO NOT CREATED YET (Tatang creates it; then push + enable Pages)
-- [ ] Live demo link: GitHub Pages dashboard URL (after push + Pages enabled)
-- [ ] Demo video: YouTube link (record AFTER the live demo run, terminal-style PIL + ffmpeg pattern)
-- [ ] Track: Invoice Payments (+ Native AI Assistants)
-- [ ] Team: solo, AbiTatang
+## Audit wording
+- [x] AUDIT.md corrected to “AI-assisted self-audit in a separate review
+  session from the build … not an independent third-party audit.”
+- [x] Push the audit-wording and finishing doc/dashboard corrections to GitHub
+  after Tatang approved the push on 2 Dec 2026 night.
 
-## Evidence that must be live before submitting
-- [ ] AgentPay contract address on Aevum testnet (chain 44005) + deploy tx hash
-- [ ] Live demo run: session created, invoices paid (2.50 + 1.00 tUSD8), explorer links in demo-results.json
-- [ ] README updated with live addresses + tx hashes (no local/anvil numbers presented as live)
-- [ ] Dashboard live on GitHub Pages and showing the live state
+## Remaining before final submission
+- [ ] Retry Discord faucet on 3 Dec 2026 if Tatang chooses; it may refuse because
+  it is once per Discord account and once per address.
+- [ ] Redeploy fixed contract only with Tatang's approval; update config,
+  README, dashboard, demo-results/evidence, and addresses/tx hashes.
+- [ ] Re-run live demo at an approved size; do not spend the remaining 1.50
+  tUSD8 without Tatang's explicit decision.
+- [ ] Record/upload final demo video after redeploy/re-demo; keep draft/final
+  and simulation/real-proof labels honest.
+- [ ] Verify DoraHacks live form fields and track selection.
+- [ ] Tatang reviews the exact submission package and explicitly approves it.
+- [ ] Submit only after that approval.
 
-## Order of work once unblocked (faucet claimed)
-1. Verify balances (expect 1 tQDAY + 5 tUSD8) → 2. `node agent/deploy.mjs` → 3. `node agent/demo.mjs` live → 4. Record demo video → 5. Tatang creates repo `AgentPay` → push + Pages → 6. Submission package to Tatang for review → 7. Submit only on his explicit approval.
+## DoraHacks fields to prepare
+- Build name: AgentPay
+- Tagline: Scoped, revocable invoice payments for AI agents on Aevum
+- Description: final README text, including pre-fix vs fixed-live status at
+  submission time and AI-assisted self-audit wording
+- GitHub repo: https://github.com/Omooii/AgentPay
+- Live demo: https://omooii.github.io/AgentPay/
+- Demo video: final YouTube link after redeploy/re-demo
+- Track: Invoice Payments (+ Native AI Assistants)
+- Team: solo, AbiTatang

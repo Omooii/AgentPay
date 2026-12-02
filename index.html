@@ -72,7 +72,7 @@
       and that the invoice is unpaid — then calls <code>payInvoice</code>. The contract
       re-checks everything and pulls exactly the signed amount from the payer via allowance.</li>
     <li><strong>Receipt on-chain.</strong> Every payment emits <code>InvoicePaid</code> and is
-      queryable via <code>paymentOf(invoiceId)</code>. The agent never holds funds or the user's key.</li>
+      queryable via <code>getPayment(invoiceId)</code>. The agent never holds funds or the user's key.</li>
   </ol>
 
   <svg viewBox="0 0 880 190" role="img" aria-label="AgentPay architecture">
@@ -114,11 +114,13 @@
     <tr><td>Expired session / expired invoice</td><td><code>SessionExpired</code> / <code>InvoiceExpired</code></td><td class="ok">reverts ✓</td></tr>
     <tr><td>Anyone else calling as the agent</td><td><code>NotSessionAgent</code></td><td class="ok">reverts ✓</td></tr>
   </table>
-  <p>19 unit tests + 2 fork tests against the real tUSD8 on a local fork of Aevum:
-  <code>forge test</code> — 19 passed. <code>forge test --fork-url https://rpc-test.qday.info --match-path 'test/fork/*'</code> — 2 passed.</p>
+  <p>Fixed repo code: 42 tests in the full Foundry fork suite (19 unit + 18 audit
+  PoC/regression + 2 fork + 3 audit fork):
+  <code>forge test --fork-url https://rpc-test.qday.info</code> — 42 passed, 0 failed.
+  The live deployment below is still the pre-fix contract; the fixed code is not live yet.</p>
 
   <h2>Run it yourself</h2>
-  <pre class="card mono">git clone &lt;this repo&gt;
+  <pre class="card mono">git clone https://github.com/Omooii/AgentPay.git
 forge build && forge test
 # live demo (needs 1 tQDAY + 5 tUSD8 from the QDay Discord faucet):
 node agent/deploy.mjs
@@ -159,9 +161,9 @@ if (!config || !demo) {
   noteEl.textContent = "No recorded demo yet — the live demo runs right after deployment.";
   demoEl.innerHTML = "";
 } else if (demo.chain === 44005) {
-  statusEl.textContent = "LIVE on Aevum testnet";
+  statusEl.textContent = "LIVE on Aevum testnet — pre-fix deployment";
   statusEl.className = "pill live";
-  detailEl.innerHTML = `AgentPay: ${addr(config.agentPay)} · deployed in tx ${tx(config.deployTx)} (block ${config.deployBlock}).`;
+  detailEl.innerHTML = `AgentPay: ${addr(config.agentPay)} · deployed in tx ${tx(config.deployTx)} (block ${config.deployBlock}). This live contract predates the self-audit fixes; fixed repo code is not live yet.`;
   noteEl.textContent = "Recorded live demo on Aevum testnet — every transaction below is on-chain and verifiable:";
   demoEl.innerHTML = `<div class="card"><table>
     <tr><th>Step</th><th>Transaction</th><th>Detail</th></tr>

@@ -33,7 +33,7 @@ A user creates a **scoped session** for an agent, on-chain:
   nonce)`, so it is unguessable and tamper-evident.
 - The agent (an off-chain script) verifies the invoice — merchant signature
   (EIP-712), merchant allowed, amount within caps, not expired, payer matches,
-  not already paid — then calls `payInvoice(invoice, signature)`. The contract
+  not already paid — then calls `payInvoice(sessionId, invoice, signature)`. The contract
   re-checks everything and pulls exactly `amount` tUSD8 from the payer via
   allowance to the merchant.
 - The agent never holds funds and never holds the user's key. The user's money
@@ -67,7 +67,7 @@ A user creates a **scoped session** for an agent, on-chain:
 5. Negative cases, each shown reverting cleanly (the "failures handled" judges ask for):
    - same invoice paid twice → `AlreadyPaid`;
    - invoice of 6 tUSD8 over the 5 tUSD8 per-payment cap → `ExceedsPerPaymentCap`;
-   - invoice after the user revokes the session → `SessionRevoked`;
+   - invoice after the user revokes the session → `SessionIsRevoked`;
    - invoice with a tampered amount (signature no longer matches) → `BadSignature`.
 6. Dashboard (static site, GitHub Pages) shows sessions, invoices, receipts and
    explorer links, reading events with 1,000-block chunks.
@@ -96,11 +96,16 @@ A user creates a **scoped session** for an agent, on-chain:
 
 ## Deliverables
 
-- `contracts/AgentPay.sol` (+ Foundry tests, Shanghai evm version).
+- `src/AgentPay.sol` (+ Foundry tests, Shanghai EVM version).
 - `agent/` — Node + viem demo script (verify → pay → receipt → negative cases).
 - `index.html` — static dashboard (GitHub Pages), reads AgentPay events via RPC.
 - `README.md` — architecture, setup, how to run the demo, addresses + tx hashes,
   limitations, roadmap. `NOTICE.md` — third-party licenses (forge-std MIT;
   no kit code is used).
-- Demo video (terminal-style, PIL + ffmpeg pattern) after the live demo runs.
-- Submission package: repo contents ready to push; repo name to create: `AgentPay`.
+- Demo videos: original live-demo recording plus the draft tap-concept video
+  at https://youtu.be/uLZhzUZRcF4. The AI machine/phone tap is a concept
+  simulation, not built NFC hardware; final video follows redeploy/re-demo.
+- Public repo: https://github.com/Omooii/AgentPay · Dashboard:
+  https://omooii.github.io/AgentPay/
+- Current status: live deployment is pre-fix; fixed repo code passes 42/42
+  fork tests and is not live yet. Submission deadline: 11 Dec 2026, 15:00 WIB.

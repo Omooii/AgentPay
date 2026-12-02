@@ -1,6 +1,6 @@
 # AgentPay — Security Audit
 
-**Auditor:** senior blockchain security review (independent of the build team)
+**Audit:** AI-assisted self-audit in a separate review session from the build; line-by-line review + threat model + Foundry PoCs. This was not an independent third-party audit.
 **Date:** 2 Dec 2026
 **Target:** `src/AgentPay.sol` (single contract, ~300 lines), `agent/*.mjs`, tests
 **Live deployment:** Aevum testnet (chain 44005), AgentPay
@@ -23,13 +23,17 @@ it is no longer byte-identical to the live deployment (which is the pre-fix
 bytecode). Redeploy is pending the owner's decision; no live transaction was
 sent during the fixes.
 
-## 0. Deployment identity — the audited code IS the live code
+## 0. Deployment identity at audit time — audited code matched the live code
 
-- Live runtime bytecode (4,809 bytes, fetched via `eth_getCode`) is identical to
+> Historical note: this section describes the pre-fix code audited earlier on
+> 2 Dec 2026. After the §7 fixes, the repo code is no longer byte-identical to
+> the live deployment. The live contract remains pre-fix until redeploy.
+
+- At audit time, live runtime bytecode (4,809 bytes, fetched via `eth_getCode`) is identical to
   the locally compiled artifact except for exactly **two 20-byte regions, both
   containing the tUSD8 address** — the immutable `token` slots filled at deploy
-  time. The metadata hash is identical. The live contract is byte-for-byte the
-  source in this repo.
+  time. The metadata hash was identical. At that point, the live contract was
+  byte-for-byte the then-current source in this repo.
 - Live state matches the demo record: `sessionCounter > 0`, session #2 revoked,
   `spent == 3,500,000` (verified by a fork read of the live contract).
 - tUSD8 (probed live): 1,496 bytes of code, **not** an EIP-1967 proxy,
@@ -64,9 +68,9 @@ the exact amount; (2) no payment outside session caps/expiry/revocation;
 | A-04 | **Info** | Zero-amount invoice is payable and marks the invoiceId paid — **FIXED 2 Dec 2026** | `testAudit_A04_ZeroAmountInvoiceReverts` (regression) |
 | A-05 | **Info** | Fee-on-transfer token breaks the receipt (merchant short, `spent` full) | `testAudit_A05_FeeTokenAccountingGap` |
 | A-06 | **Info** | Non-bool-returning (USDT-style) token breaks every `payInvoice` | `testAudit_A06_NoReturnTokenBreaksPay` |
-| A-07 | **Info** | Agent script does not verify signature/expiry/payer/merchant off-chain — bad invoices burn agent gas (~42,457 gas each) | `testAudit_A04_BadInvoiceCostsAgentGas` |
-| A-08 | **Info** | Docs say payments are queryable via `paymentOf`, the contract has `getPayment` | grep `README.md:50`, `CONCEPT.md:42` |
-| A-09 | **Info** | `InvoicePaid` event has no `sessionId` — receipts cannot be tied to a session from the event alone | static (event def) |
+| A-07 | **Info** | Agent script did not verify signature/expiry/payer/merchant off-chain — bad invoices burn agent gas (~42,457 gas each) — **FIXED 2 Dec 2026** | `testAudit_A04_BadInvoiceCostsAgentGas` |
+| A-08 | **Info** | Docs said payments are queryable via `paymentOf`, the contract has `getPayment` — **FIXED 2 Dec 2026** | historical grep finding |
+| A-09 | **Info** | `InvoicePaid` event had no `sessionId` — receipts could not be tied to a session from the event alone — **FIXED 2 Dec 2026** | regression test |
 | A-10 | **Info** | No global pause — incident response is per-payer revoke only | static (no owner/admin) |
 | A-11 | **Info** | Allowance should be the exact sum of active session caps, never infinite | static (demo already does exact) |
 | A-12 | **Info** | `deploy.mjs` does not verify the token address has code before deploying | static |
@@ -243,7 +247,8 @@ token — tUSD8 is not one.
 - The Aevum chain / RPC / explorer themselves (trusted infrastructure).
 - The dashboard `index.html` (read-only UI; no funds flow through it).
 - The video / submission text (not code).
-- Formal verification / fuzzing beyond the 41 tests (a fuzz pass over
+- Formal verification / fuzzing beyond the 41 tests available at audit time
+  (42 after post-audit fixes; a fuzz pass over
   `payInvoice` with random invoices/sessions is a reasonable follow-up, not a
   blocker).
 
@@ -253,8 +258,9 @@ token — tUSD8 is not one.
 (and A-04 in the same change) first.** A-01 is a genuine signature-verification
 hole — it happens to be neutralised on this deployment only because the real
 tUSD8 reverts zero-address transfers. A sharp judge or auditor will find it,
-and "the token saved us" is not a defence of the contract. The fix is two
-lines; A-04 is one more line.
+and "the token saved us" is not a defence of the contract. The fix was two
+lines; A-04 was one more line. Both fixes are now in repo code, but the live
+deployment remains pre-fix until redeploy.
 
 **Required before submission:**
 1. ~~Apply the A-01 fix (`ZeroMerchant`) + A-04 fix (`ZeroAmount`) to
@@ -296,7 +302,7 @@ forge test --fork-url https://rpc-test.qday.info --match-path test/audit/AuditFo
 forge test --fork-url https://rpc-test.qday.info        # full suite: 42 passed
 ```
 
-## 7. Post-audit fixes — applied 2 Dec 2026 (build team)
+## 7. Post-audit fixes — applied 2 Dec 2026
 
 All fixes below were applied to the repo code. **Nothing was deployed and no
 live transaction was sent** — the live deployment (`0x49C1…`) is still the
@@ -341,7 +347,7 @@ pre-fix bytecode; redeploy is the owner's decision (see §5 step 3).
 - A-08: `paymentOf(invoiceId)` → `getPayment(invoiceId)`; event signature
   updated to include `sessionId`; agent-check bullet updated to mention
   off-chain signature verification; demo-flow note on `DEMO_INV1`/`DEMO_INV2`.
-- New README `## Threat model (audit, 2 Dec 2026)` section documenting A-02
+- New README threat-model section documenting A-02
   (any-merchant self-deal), A-03 (revoke window), A-10 (no global pause),
   A-11 (exact allowance), A-05/A-06 (standard ERC-20 assumption), A-13
   (throwaway agent key).

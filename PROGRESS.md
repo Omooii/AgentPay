@@ -126,3 +126,18 @@
   2× 0.05 agent funding = ~0.102 tQDAY; 3.50 of 5.0 tUSD8 used). Remaining
   0.898 tQDAY / 1.50 tUSD8; no more live txs are planned except a possible
   re-recorded demo (not needed — the live run already succeeded).
+
+- **Tap-demo draft published by Tatang on YouTube 2 Dec 2026:** https://youtu.be/uLZhzUZRcF4 — title “AgentPay: Tap Your Phone, AI Pays with Stablecoin”. Verified live title/description. This is the draft/concept-simulation video; final video still follows redeploy + live re-demo.
+
+- **Finishing recheck 2 Dec 2026 night:** `forge build` clean apart from known
+  lint warnings; full fork suite re-run **42 passed, 0 failed, 0 skipped**.
+  Local docs/dashboard corrected for AI-assisted self-audit wording, pre-fix
+  live status, 42-test count, `getPayment`, current repo/Pages/YouTube draft
+  links, and tap/NFC concept-simulation limits. No live transaction, redeploy,
+  spend, GitHub push, or DoraHacks submission was made during that recheck.
+
+- **Finishing corrections pushed to GitHub 2 Dec 2026 night** after Tatang's
+  approval: AI-assisted self-audit wording, pre-fix live status, 42-test
+  count, dashboard `getPayment`/clone URL, concept/checklist status, and
+  tap/NFC simulation limits. No redeploy, testnet transaction, or DoraHacks
+  submission was made.

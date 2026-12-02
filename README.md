@@ -15,21 +15,23 @@ block 4646863) and the full demo ran live on 2 Dec 2026: session #2 created,
 invoices #1 (2.50 tUSD8) and #2 (1.00 tUSD8) paid, all 4 negative cases
 reverted as designed, session revoked — merchant received 3.50 tUSD8, verified
 on-chain. Every tx hash + explorer link is in [`demo-results.json`](demo-results.json)
-and in [Live deployment](#live-deployment). Contracts written from scratch,
-**19/19 unit tests pass**, **2/2 fork tests pass against the real tUSD8**.
+and in [Live deployment](#live-deployment). Contracts written from scratch. The fixed repo code passes **42/42 tests** in the full Foundry fork suite (19 unit + 18 audit PoC/regression + 2 fork + 3 audit fork).
 
 > **Honesty note — the live contract is the pre-fix build.** The deployment above
-> was deployed before the audit fixes landed in this repo. The fixed code
-> (reject zero-merchant and zero-amount invoices, `sessionId` in `InvoicePaid`)
-> is in the repo at commit
-> [`d1d9518c`](https://github.com/Omooii/AgentPay/commit/d1d9518c2edf456c35e37bcdab680a0cb5120517);
-> redeploying the fixed contract is pending (planned after a fresh faucet
-> claim). Until the redeploy, anything this README says about the fixes
-> describes the repo code, not the live contract.
+> predates the fixes from the AI-assisted self-audit (zero-merchant and
+> zero-amount guards, `sessionId` in `InvoicePaid`, stronger off-chain invoice
+> verification). The fixed code is in the repo at commit
+> [`d1d9518c`](https://github.com/Omooii/AgentPay/commit/d1d9518c2edf456c35e37bcdab680a0cb5120517),
+> **not live yet**; redeploying the fixed contract and a final live re-demo are
+> still pending (planned after a fresh faucet claim). Until the redeploy,
+> anything this README says about the fixes describes the repo code, not the
+> live contract.
 >
 > Remaining faucet funds: **1.50 tUSD8 / 0.898 tQDAY**. Submission deadline:
-> **11 Dec 2026, 15:00 WIB**. Demo video: **not yet uploaded**. Live
-> dashboard: https://omooii.github.io/AgentPay/
+> **11 Dec 2026, 15:00 WIB**. Draft tap-concept demo:
+> https://youtu.be/uLZhzUZRcF4 (the AI machine/phone tap is a concept
+> simulation, not built NFC hardware). Live dashboard:
+> https://omooii.github.io/AgentPay/
 
 ## The problem
 
@@ -83,8 +85,9 @@ Agent ──verify → payInvoice───────────┘──▶ m
 - `agent/`: Node + viem demo — `deploy.mjs`, `demo.mjs`, `lib.mjs`.
 - `index.html`: static dashboard for GitHub Pages; reads
   `agentpay.config.json` + `demo-results.json` and checks the live chain.
-- `test/`: 19 unit tests (`AgentPay.t.sol`, mock token) + 2 fork tests
-  (`test/fork/AevumFork.t.sol`, real tUSD8 on a fork of Aevum).
+- `test/`: 19 unit tests (`AgentPay.t.sol`, mock token), 18 audit
+  PoC/regression tests, 2 fork tests against real tUSD8, and 3 audit fork
+  probes — 42 tests in the full fork suite.
 
 ## Demo flow
 
@@ -114,8 +117,8 @@ then `AEVUM_RPC=http://127.0.0.1:8555 node agent/demo.mjs --mock`.
 
 ```bash
 forge install                                              # installs forge-std (lib/ is not committed)
-forge build && forge test                                   # 19 unit tests
-forge test --fork-url https://rpc-test.qday.info --match-path 'test/fork/*'  # real tUSD8
+forge build && forge test                                   # local/unit + audit tests
+forge test --fork-url https://rpc-test.qday.info            # full suite: 42 tests
 cd agent && npm install && cd ..                            # viem + deps for deploy/demo scripts
 node agent/deploy.mjs                                       # deploy to Aevum (needs faucet)
 node agent/demo.mjs                                         # full live demo
@@ -140,7 +143,7 @@ Never use any other wallet for this project.
 ## Live deployment
 
 Deployed and demoed live on Aevum testnet (chain 44005) on 2 Dec 2026.
-**This is the pre-fix deployment** — it predates the audit fixes in commit
+**This is the pre-fix deployment** — it predates the AI-assisted self-audit fixes in commit
 `d1d9518c` (zero-merchant / zero-amount guards, `sessionId` in `InvoicePaid`).
 Redeploy of the fixed contract is pending, after a fresh faucet claim.
 Faucet: 1.0 tQDAY + 5.0 tUSD8 from the QDay Discord faucet (the web faucet
@@ -210,9 +213,10 @@ of deterministic `CREATE` addressing, not a shared contract.
 - Demo merchant is a throwaway key; a production merchant would sign quotes
   from its own backend.
 
-## Threat model (audit, 2 Dec 2026)
+## Threat model (AI-assisted self-audit, 2 Dec 2026)
 
-Audited line-by-line with Foundry PoCs (see `AUDIT.md`): 0 Critical, 0 High,
+Reviewed line-by-line with Foundry PoCs in a separate review session from the
+build (see `AUDIT.md`; not an independent third-party audit): 0 Critical, 0 High,
 3 Low, 10 Informational. Fixes A-01/A-04/A-07/A-08/A-09 applied 2 Dec 2026
 in the repo (commit `d1d9518c`) — **not yet on the live deployment**, which is
 the pre-fix contract; redeploy is pending (see the honesty note above).
