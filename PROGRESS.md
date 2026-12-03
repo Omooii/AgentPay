@@ -108,12 +108,11 @@
    Pages live at https://omooii.github.io/AgentPay/).
 6. ~~Owner decision: redeploy fixed contract + re-demo size~~ DONE 3 Dec 2026:
    Tatang approved the smaller 0.50 + 0.25 tUSD8 demo, preserving 0.75 tUSD8.
-7. ~~Record final demo video using fixed-contract proof~~ DONE 3 Dec 2026:
-   `demo-final/agentpay-final-live-demo-2026-12-03.mp4`; upload still pending
-   Tatang's action/approval.
-8. Prepare DoraHacks submission package (repo link, demo link, final video
-   link after upload, docs); DO NOT submit without Tatang's explicit approval
-   for that submission.
+7. ~~Record and upload final demo video using fixed-contract proof~~ DONE
+   3 Dec 2026: own-voice final video https://youtu.be/zyoet-XMlNY.
+8. ~~Prepare DoraHacks submission package~~ DONE 3 Dec 2026:
+   `DORAHACKS-SUBMISSION-PACKAGE.md`; DO NOT submit without Tatang's explicit
+   approval for that submission.
 9. Deadline: 11 Dec 2026 15:00 WIB. Judging 12–14 Dec. Demo Day 15 Dec.
 
 ## Known residual risks
