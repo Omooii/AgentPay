@@ -30,11 +30,11 @@ audit PoC/regression + 2 fork + 3 audit fork).
 >
 > Remaining task-wallet funds after the fixed demo: **0.75 tUSD8 /
 > 0.846316288 tQDAY**. Submission deadline:
-> **11 Dec 2026, 15:00 WIB**. Draft tap-concept demo:
+> **11 Dec 2026, 15:00 WIB**. Final own-voice live demo:
+> https://youtu.be/zyoet-XMlNY. Draft tap-concept demo:
 > https://youtu.be/uLZhzUZRcF4 (the AI machine/phone tap is a concept
-> simulation, not built NFC hardware). The final live demo video has been
-> recorded locally from the fixed-contract proof; its YouTube upload is still
-> pending. Live dashboard: https://omooii.github.io/AgentPay/
+> simulation, not built NFC hardware). Live dashboard:
+> https://omooii.github.io/AgentPay/
 
 ## The problem
 

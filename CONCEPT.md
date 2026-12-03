@@ -102,9 +102,9 @@ A user creates a **scoped session** for an agent, on-chain:
 - `README.md` — architecture, setup, how to run the demo, addresses + tx hashes,
   limitations, roadmap. `NOTICE.md` — third-party licenses (forge-std MIT;
   no kit code is used).
-- Demo videos: original live-demo recording plus the draft tap-concept video
-  at https://youtu.be/uLZhzUZRcF4. The AI machine/phone tap is a concept
-  simulation, not built NFC hardware; final video follows redeploy/re-demo.
+- Demo videos: final own-voice live demo at https://youtu.be/zyoet-XMlNY,
+  plus the draft tap-concept video at https://youtu.be/uLZhzUZRcF4. The AI
+  machine/phone tap is a concept simulation, not built NFC hardware.
 - Public repo: https://github.com/Omooii/AgentPay · Dashboard:
   https://omooii.github.io/AgentPay/
 - Current status: fixed contract is live at

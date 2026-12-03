@@ -6,8 +6,9 @@ redeploy/small live demo, public repo, Pages dashboard, original demo recording,
 draft tap-concept YouTube video, and final live demo video exist. Fixed code
 passes 42/42 fork tests and is **live**. Final video:
 `demo-final/agentpay-final-live-demo-2026-12-03.mp4` (68.840s, 1280×720);
-final YouTube copy: `demo-final/YOUTUBE-COPY-FINAL.md`. Upload is still
-pending Tatang's action/approval.
+final YouTube copy: `demo-final/YOUTUBE-COPY-FINAL.md`. Own-voice final video
+uploaded by Tatang: https://youtu.be/zyoet-XMlNY (124.117s local file,
+verified live title/description).
 DO NOT submit without Tatang's explicit approval for that specific submission.
 
 ## Live evidence
@@ -53,8 +54,8 @@ DO NOT submit without Tatang's explicit approval for that specific submission.
   files and verified GitHub Pages updated to the fixed dashboard/config/results.
 - [x] Record final demo video using fixed-contract proof; keep draft/final
   and simulation/real-proof labels honest.
-- [ ] Tatang uploads final demo video to YouTube using
-  `demo-final/YOUTUBE-COPY-FINAL.md`, then send Boone the final link.
+- [x] Tatang uploaded own-voice final demo video to YouTube:
+  https://youtu.be/zyoet-XMlNY; live title/description verified.
 - [ ] Do not spend the preserved 0.75 tUSD8 without Tatang's explicit approval.
 - [ ] Verify DoraHacks live form fields and track selection.
 - [ ] Tatang reviews the exact submission package and explicitly approves it.
@@ -67,6 +68,6 @@ DO NOT submit without Tatang's explicit approval for that specific submission.
   fixed-live status and AI-assisted self-audit wording
 - GitHub repo: https://github.com/Omooii/AgentPay
 - Live demo: https://omooii.github.io/AgentPay/
-- Demo video: final YouTube link using the fixed-contract redeploy/re-demo proof
+- Demo video: https://youtu.be/zyoet-XMlNY
 - Track: Invoice Payments (+ Native AI Assistants)
 - Team: solo, AbiTatang

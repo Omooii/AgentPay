@@ -153,12 +153,11 @@ const demoEl = document.getElementById("demo");
 const noteEl = document.getElementById("demo-note");
 
 if (!config || !demo) {
-  statusEl.textContent = "Not deployed yet";
+  statusEl.textContent = "Evidence files unavailable";
   statusEl.className = "pill pending";
-  detailEl.innerHTML = "AgentPay is not deployed to Aevum testnet yet. The contracts are tested " +
-    "locally and on a fork of Aevum; the live deploy runs after the Discord faucet funds the deployer. " +
-    "See the README for the exact steps.";
-  noteEl.textContent = "No recorded demo yet — the live demo runs right after deployment.";
+  detailEl.innerHTML = "The dashboard could not load the fixed-deployment evidence files. " +
+    "See the README and explorer links for the verified deployment.";
+  noteEl.textContent = "Recorded demo data could not be loaded in this browser session.";
   demoEl.innerHTML = "";
 } else if (demo.chain === 44005) {
   statusEl.textContent = "LIVE on Aevum testnet — fixed deployment";
@@ -173,9 +172,9 @@ if (!config || !demo) {
 } else {
   statusEl.textContent = "Local dry-run only";
   statusEl.className = "pill dry";
-  detailEl.innerHTML = `The demo below ran on a local chain (chain ${demo.chain}), not on Aevum — the live deploy is pending faucet funds. ` +
-    `The same script runs unchanged on Aevum once deployed. Contract under test: <span class="mono">${demo.agentPay}</span> (local).`;
-  noteEl.textContent = "Recorded LOCAL dry-run (anvil, Shanghai EVM) — same script, same contract, same checks as the live demo will run:";
+  detailEl.innerHTML = `The demo below ran on a local chain (chain ${demo.chain}), not on Aevum. ` +
+    `Contract under test: <span class="mono">${demo.agentPay}</span> (local).`;
+  noteEl.textContent = "Recorded LOCAL dry-run (anvil, Shanghai EVM) — same script, same contract, same checks:";
   demoEl.innerHTML = `<div class="card"><table>
     <tr><th>Step</th><th>Tx hash (local)</th><th>Detail</th></tr>
     ${demo.txs.map(t => `<tr><td>${t.step}</td><td class="mono">${t.hash.slice(0, 18)}…</td><td>${t.amount ? fmt(t.amount) : ""}${t.sessionId ? "session #" + t.sessionId : ""}</td></tr>`).join("")}

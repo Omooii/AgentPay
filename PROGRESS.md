@@ -207,6 +207,12 @@
   GitHub Pages initially served the stale pre-fix dashboard, then updated;
   `index.html`, `agentpay.config.json`, and `demo-results.json` on Pages were
   verified byte-identical to the fixed local versions.
-- Next: Tatang uploads/reviews the final video, verify DoraHacks fields, then
-  Tatang reviews and explicitly approves the exact submission. Do not spend
-  the preserved 0.75 tUSD8 without Tatang's approval.
+- **Own-voice final video uploaded by Tatang 3 Dec 2026:**
+  https://youtu.be/zyoet-XMlNY — title “AgentPay Final Demo: Tap Your Phone,
+  AI Pays with Stablecoin”. Boone verified the live title/description. Local
+  file: `demo-final/agentpay-final-live-demo-tatang-voice-2026-12-03.mp4`
+  (124.117s, eight original Tatang takes, cleaned/normalized, burned-in
+  English captions, no cloning/TTS).
+- Next: verify DoraHacks fields, then Tatang reviews and explicitly approves
+  the exact submission. Do not spend the preserved 0.75 tUSD8 without
+  Tatang's approval.

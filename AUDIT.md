@@ -1,6 +1,10 @@
 # AgentPay — Security Audit
 
 **Audit:** AI-assisted self-audit in a separate review session from the build; line-by-line review + threat model + Foundry PoCs. This was not an independent third-party audit.
+**Current status (3 Dec 2026):** the fixed contract is live at
+`0x8415ef3c57c6f7aafd083555ef683f010e6e3c38`; see the post-audit redeploy
+update at the end of §7. Historical sections below describe the pre-fix
+deployment at audit time.
 **Date:** 2 Dec 2026
 **Target:** `src/AgentPay.sol` (single contract, ~300 lines), `agent/*.mjs`, tests
 **Live deployment:** Aevum testnet (chain 44005), AgentPay
