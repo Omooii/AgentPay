@@ -200,7 +200,13 @@
   Final YouTube copy: `demo-final/YOUTUBE-COPY-FINAL.md`.
   No YouTube upload, DoraHacks submission, blockchain transaction, or reserve
   spend was made while building the final video.
-- Next: push updated evidence/docs/dashboard, Tatang uploads/reviews the final
-  video, verify DoraHacks fields, then Tatang reviews and explicitly approves
-  the exact submission. Do not spend the preserved 0.75 tUSD8 without
-  Tatang's approval.
+- **Fixed evidence/docs/dashboard pushed to GitHub 3 Dec 2026:** commit
+  `852452c5efdd91587cbf08de26e0176038036dbf`
+  (https://github.com/Omooii/AgentPay/commit/852452c5efdd91587cbf08de26e0176038036dbf).
+  All 15 pushed files were read back from that commit and matched local files.
+  GitHub Pages initially served the stale pre-fix dashboard, then updated;
+  `index.html`, `agentpay.config.json`, and `demo-results.json` on Pages were
+  verified byte-identical to the fixed local versions.
+- Next: Tatang uploads/reviews the final video, verify DoraHacks fields, then
+  Tatang reviews and explicitly approves the exact submission. Do not spend
+  the preserved 0.75 tUSD8 without Tatang's approval.

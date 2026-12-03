@@ -48,7 +48,9 @@ DO NOT submit without Tatang's explicit approval for that specific submission.
   state and preserved reserve.
 
 ## Remaining before final submission
-- [ ] Push the 3 Dec fixed-deployment evidence/docs/dashboard updates to GitHub.
+- [x] Push the 3 Dec fixed-deployment evidence/docs/dashboard updates to GitHub
+  (commit `852452c5efdd91587cbf08de26e0176038036dbf`); read back all pushed
+  files and verified GitHub Pages updated to the fixed dashboard/config/results.
 - [x] Record final demo video using fixed-contract proof; keep draft/final
   and simulation/real-proof labels honest.
 - [ ] Tatang uploads final demo video to YouTube using
