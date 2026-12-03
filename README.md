@@ -7,31 +7,34 @@ Chain: Aevum testnet (44005) · Token: tUSD8 · Testnet only, no real funds.
 > spending cap the user set, with a key that can only do that, and every payment
 > leaving a verifiable on-chain receipt.
 
-**Status (2 Dec 2026): LIVE on Aevum testnet — pre-fix deployment.** AgentPay is deployed at
-[`0x49c1205aecde88d2cd0122e67c7681711776bc6b`](https://explorer-test.qday.info/address/0x49c1205aecde88d2cd0122e67c7681711776bc6b)
+**Status (3 Dec 2026): LIVE on Aevum testnet — fixed deployment.** The
+post-self-audit AgentPay contract is deployed at
+[`0x8415ef3c57c6f7aafd083555ef683f010e6e3c38`](https://explorer-test.qday.info/address/0x8415ef3c57c6f7aafd083555ef683f010e6e3c38)
 (deploy tx
-[`0x9ec014ce…79061`](https://explorer-test.qday.info/tx/0x9ec014ce119f245527554f20dd1c1beb4a69463fa473757969ed9427e5b79061),
-block 4646863) and the full demo ran live on 2 Dec 2026: session #2 created,
-invoices #1 (2.50 tUSD8) and #2 (1.00 tUSD8) paid, all 4 negative cases
-reverted as designed, session revoked — merchant received 3.50 tUSD8, verified
-on-chain. Every tx hash + explorer link is in [`demo-results.json`](demo-results.json)
-and in [Live deployment](#live-deployment). Contracts written from scratch. The fixed repo code passes **42/42 tests** in the full Foundry fork suite (19 unit + 18 audit PoC/regression + 2 fork + 3 audit fork).
+[`0x6aafe1aa…52cdd`](https://explorer-test.qday.info/tx/0x6aafe1aacb7f73bfa1f31297788d6b39db5b34194b3eb2807721c435e9852cdd),
+block 4725739). The fixed-contract demo ran live on 3 Dec 2026: session #1
+created, invoices #1 (0.50 tUSD8) and #2 (0.25 tUSD8) paid, all 4 negative
+cases reverted as designed, session revoked — merchant received 0.75 tUSD8 and
+the payer preserved exactly 0.75 tUSD8. Every tx hash + explorer link is in
+[`demo-results.json`](demo-results.json) and in
+[Live deployment](#live-deployment). Contracts written from scratch. The fixed
+repo code passes **42/42 tests** in the full Foundry fork suite (19 unit + 18
+audit PoC/regression + 2 fork + 3 audit fork).
 
-> **Honesty note — the live contract is the pre-fix build.** The deployment above
-> predates the fixes from the AI-assisted self-audit (zero-merchant and
-> zero-amount guards, `sessionId` in `InvoicePaid`, stronger off-chain invoice
-> verification). The fixed code is in the repo at commit
-> [`d1d9518c`](https://github.com/Omooii/AgentPay/commit/d1d9518c2edf456c35e37bcdab680a0cb5120517),
-> **not live yet**; redeploying the fixed contract and a final live re-demo are
-> still pending (planned after a fresh faucet claim). Until the redeploy,
-> anything this README says about the fixes describes the repo code, not the
-> live contract.
+> **Deployment history — original vs fixed.** The original 2 Dec deployment at
+> `0x49c1205aecde88d2cd0122e67c7681711776bc6b` is the pre-fix build and remains
+> preserved as evidence in `agentpay.config.pre-fix-2026-12-02.json` and
+> `demo-results.pre-fix-2026-12-02.json`. The current deployment above includes
+> the AI-assisted self-audit fixes (zero-merchant and zero-amount guards,
+> `sessionId` in `InvoicePaid`, stronger off-chain invoice verification).
 >
-> Remaining faucet funds: **1.50 tUSD8 / 0.898 tQDAY**. Submission deadline:
+> Remaining task-wallet funds after the fixed demo: **0.75 tUSD8 /
+> 0.846316288 tQDAY**. Submission deadline:
 > **11 Dec 2026, 15:00 WIB**. Draft tap-concept demo:
 > https://youtu.be/uLZhzUZRcF4 (the AI machine/phone tap is a concept
-> simulation, not built NFC hardware). Live dashboard:
-> https://omooii.github.io/AgentPay/
+> simulation, not built NFC hardware). The final live demo video has been
+> recorded locally from the fixed-contract proof; its YouTube upload is still
+> pending. Live dashboard: https://omooii.github.io/AgentPay/
 
 ## The problem
 
@@ -64,9 +67,9 @@ One contract, `AgentPay` (`src/AgentPay.sol`):
   wallet; the agent's key can only trigger payments inside the session rules, and
   only pays gas for its own calls.
 - **Receipts.** Every payment emits `InvoicePaid(invoiceId, sessionId, payer, merchant,
-  agent, amount)` and is queryable via `getPayment(invoiceId)`. (The `sessionId`
-  field is in the repo code at `d1d9518c`; the live pre-fix deployment emits
-  `InvoicePaid` without it — see the honesty note above.)
+  agent, amount)` and is queryable via `getPayment(invoiceId)`. (The current
+  fixed deployment emits `InvoicePaid` with `sessionId`; the preserved original
+  pre-fix deployment emitted it without that field.)
 
 This fixes the Checkout hole at the root: a payment succeeds only for the exact
 signed amount, to the signed merchant, from the session's payer, inside the
@@ -106,9 +109,10 @@ Agent ──verify → payInvoice───────────┘──▶ m
 5. Final state: session spent 3.50 / 10.00 tUSD8, merchant received 3.50 tUSD8.
    Results (tx hashes, explorer links) land in `demo-results.json`.
 
-   Invoice amounts default to 2.50 / 1.00 tUSD8 and can be overridden without
-   code changes: `DEMO_INV1=1.00 DEMO_INV2=0.50 node agent/demo.mjs` (spends
-   1.50 total — the size of a re-demo on the remaining faucet funds).
+   Invoice amounts default to 2.50 / 1.00 tUSD8 (the original demo) and can be
+   overridden without code changes. The fixed-contract demo used
+   `DEMO_INV1=0.50 DEMO_INV2=0.25 node agent/demo.mjs`, spending 0.75 total and
+   preserving the other 0.75 tUSD8.
 
 Dry-run the same script locally first: start `anvil --hardfork shanghai --port 8555`,
 then `AEVUM_RPC=http://127.0.0.1:8555 node agent/demo.mjs --mock`.
@@ -142,13 +146,50 @@ Never use any other wallet for this project.
 
 ## Live deployment
 
+### Current fixed deployment — 3 Dec 2026
+
+The fixed contract was redeployed and demoed live on Aevum testnet (chain
+44005) on 3 Dec 2026, using the remaining faucet funds without a second faucet
+claim. It includes the AI-assisted self-audit fixes from commit `d1d9518c`
+(zero-merchant / zero-amount guards, `sessionId` in `InvoicePaid`, stronger
+off-chain invoice verification).
+
+| Item | Value |
+| --- | --- |
+| AgentPay (fixed) | [`0x8415ef3c57c6f7aafd083555ef683f010e6e3c38`](https://explorer-test.qday.info/address/0x8415ef3c57c6f7aafd083555ef683f010e6e3c38) |
+| Deploy tx | [`0x6aafe1aacb7f73bfa1f31297788d6b39db5b34194b3eb2807721c435e9852cdd`](https://explorer-test.qday.info/tx/0x6aafe1aacb7f73bfa1f31297788d6b39db5b34194b3eb2807721c435e9852cdd) (block 4725739, legacy type 0, gas 1,116,475) |
+| tUSD8 | [`0x456569838f1d43009A91ebA4263147Afd7233483`](https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483) |
+| Chain | Aevum testnet, 44005 — https://rpc-test.qday.info |
+| Explorer | https://explorer-test.qday.info |
+| Demo txs | `demo-results.json` and `demo-results.fixed-2026-12-03.json` |
+| Independent verification | `verification-fixed-2026-12-03.json` |
+
+Fixed-contract demo transactions (session #1, cap 10.00 / max 5.00 tUSD8,
+merchant-only, 7 days; invoices deliberately limited to 0.50 + 0.25 tUSD8):
+
+| Step | Tx hash |
+| --- | --- |
+| Fund agent (0.05 tQDAY gas) | [`0xa5c867de…db7e`](https://explorer-test.qday.info/tx/0xa5c867de2d2823119a216792e3b4a89b37582beee022e8eaa0bf15981d94db7e) |
+| Create session #1 | [`0xd6e0471e…9204`](https://explorer-test.qday.info/tx/0xd6e0471eed9c89e66e9ba96af8b96a421af1f025beb8e7a665af246a92b09204) |
+| Approve AgentPay (10.00 tUSD8) | [`0x44fa7ac8…fc21`](https://explorer-test.qday.info/tx/0x44fa7ac89d9bca5117be1cc6b7addc02f50ac0973f47e02bc5aab77c6abbfc21) |
+| Invoice #1 paid (0.50 tUSD8) | [`0x6b141c01…da62b`](https://explorer-test.qday.info/tx/0x6b141c015a1db47943eeb7a24182577d0856209af12476c62102bb48f58da62b) |
+| Invoice #2 paid (0.25 tUSD8) | [`0x42f77829…d129`](https://explorer-test.qday.info/tx/0x42f77829221512ab3bfc0aaff893ce0f32b5e56cad067cc5c8ba418e4fa6d129) |
+| Revoke session #1 | [`0x7a176179…000f`](https://explorer-test.qday.info/tx/0x7a17617949cb173063b0cae66a5d27d8356217db7582412dfd2631391a0f000f) |
+
+Final fixed-demo state (independently verified by direct RPC reads): payer
+tUSD8 0.75, payer tQDAY 0.846316288, merchant tUSD8 0.75, session #1 spent
+0.75 / 10.00 and revoked. All 4 negative cases reverted (`AlreadyPaid`,
+`ExceedsPerPaymentCap`, `BadSignature`, `SessionIsRevoked`).
+
+### Original pre-fix deployment — 2 Dec 2026
+
 Deployed and demoed live on Aevum testnet (chain 44005) on 2 Dec 2026.
-**This is the pre-fix deployment** — it predates the AI-assisted self-audit fixes in commit
-`d1d9518c` (zero-merchant / zero-amount guards, `sessionId` in `InvoicePaid`).
-Redeploy of the fixed contract is pending, after a fresh faucet claim.
+**This is the preserved pre-fix deployment** — it predates the AI-assisted
+self-audit fixes in commit `d1d9518c`. Its config and results are preserved in
+`agentpay.config.pre-fix-2026-12-02.json` and
+`demo-results.pre-fix-2026-12-02.json`.
 Faucet: 1.0 tQDAY + 5.0 tUSD8 from the QDay Discord faucet (the web faucet
-cannot pay the task wallet — see [Faucet](#faucet)). Remaining: 1.50 tUSD8 /
-0.898 tQDAY.
+cannot pay the task wallet — see [Faucet](#faucet)).
 
 | Item | Value |
 | --- | --- |
@@ -157,7 +198,7 @@ cannot pay the task wallet — see [Faucet](#faucet)). Remaining: 1.50 tUSD8 /
 | tUSD8 | [`0x456569838f1d43009A91ebA4263147Afd7233483`](https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483) |
 | Chain | Aevum testnet, 44005 — https://rpc-test.qday.info |
 | Explorer | https://explorer-test.qday.info |
-| Demo txs | `demo-results.json` (live run, 2 Dec 2026) |
+| Demo txs | `demo-results.pre-fix-2026-12-02.json` (original live run, 2 Dec 2026) |
 
 Live demo transactions (session #2, cap 10.00 / max 5.00 tUSD8, merchant-only, 7 days):
 
@@ -170,8 +211,9 @@ Live demo transactions (session #2, cap 10.00 / max 5.00 tUSD8, merchant-only, 7
 | Invoice #2 paid (1.00 tUSD8) | [`0xc15b940d…058368`](https://explorer-test.qday.info/tx/0xc15b940d4f5fa6e5fe3a7552896aee639dcd723acae29638c90555cba5058368) |
 | Revoke session #2 | [`0x3b13ee11…3eb418b`](https://explorer-test.qday.info/tx/0x3b13ee11ee8d8b1cb33a5cdd3c75902a771722e40ea49fb3b2a74cb3a3eb418b) |
 
-Final on-chain state (verified by direct RPC reads): payer tUSD8 1.50 (5.00 −
-3.50), merchant tUSD8 3.50, session #2 spent 3.50 / 10.00 and revoked.
+Final original-demo on-chain state (verified by direct RPC reads at the time):
+payer tUSD8 1.50 (5.00 − 3.50), merchant tUSD8 3.50, session #2 spent
+3.50 / 10.00 and revoked.
 All 4 negative cases reverted on-chain (`AlreadyPaid`,
 `ExceedsPerPaymentCap`, `BadSignature`, `SessionIsRevoked`).
 
@@ -218,8 +260,8 @@ of deterministic `CREATE` addressing, not a shared contract.
 Reviewed line-by-line with Foundry PoCs in a separate review session from the
 build (see `AUDIT.md`; not an independent third-party audit): 0 Critical, 0 High,
 3 Low, 10 Informational. Fixes A-01/A-04/A-07/A-08/A-09 applied 2 Dec 2026
-in the repo (commit `d1d9518c`) — **not yet on the live deployment**, which is
-the pre-fix contract; redeploy is pending (see the honesty note above).
+in the repo (commit `d1d9518c`) and are live in the current fixed deployment
+above; the original pre-fix deployment is preserved separately as evidence.
 See `AUDIT.md` §7 and `PROGRESS.md`. The properties below are design
 decisions, documented so nobody mistakes them for oversights:
 

@@ -117,7 +117,7 @@
   <p>Fixed repo code: 42 tests in the full Foundry fork suite (19 unit + 18 audit
   PoC/regression + 2 fork + 3 audit fork):
   <code>forge test --fork-url https://rpc-test.qday.info</code> — 42 passed, 0 failed.
-  The live deployment below is still the pre-fix contract; the fixed code is not live yet.</p>
+  The current live deployment is the fixed contract; the original pre-fix deployment and demo are preserved separately in the repository evidence files.</p>
 
   <h2>Run it yourself</h2>
   <pre class="card mono">git clone https://github.com/Omooii/AgentPay.git
@@ -161,10 +161,10 @@ if (!config || !demo) {
   noteEl.textContent = "No recorded demo yet — the live demo runs right after deployment.";
   demoEl.innerHTML = "";
 } else if (demo.chain === 44005) {
-  statusEl.textContent = "LIVE on Aevum testnet — pre-fix deployment";
+  statusEl.textContent = "LIVE on Aevum testnet — fixed deployment";
   statusEl.className = "pill live";
-  detailEl.innerHTML = `AgentPay: ${addr(config.agentPay)} · deployed in tx ${tx(config.deployTx)} (block ${config.deployBlock}). This live contract predates the self-audit fixes; fixed repo code is not live yet.`;
-  noteEl.textContent = "Recorded live demo on Aevum testnet — every transaction below is on-chain and verifiable:";
+  detailEl.innerHTML = `AgentPay: ${addr(config.agentPay)} · deployed in tx ${tx(config.deployTx)} (block ${config.deployBlock}). This is the current fixed deployment after the AI-assisted self-audit; the original pre-fix deployment is preserved separately.`;
+  noteEl.textContent = "Recorded fixed-contract live demo on Aevum testnet (0.50 + 0.25 tUSD8) — every transaction below is on-chain and verifiable:";
   demoEl.innerHTML = `<div class="card"><table>
     <tr><th>Step</th><th>Transaction</th><th>Detail</th></tr>
     ${demo.txs.map(t => `<tr><td>${t.step}</td><td>${tx(t.hash)}</td><td>${t.amount ? fmt(t.amount) : ""}${t.sessionId ? "session #" + t.sessionId : ""}</td></tr>`).join("")}

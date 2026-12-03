@@ -368,3 +368,14 @@ pre-fix bytecode; redeploy is the owner's decision (see §5 step 3).
   full passes through the new off-chain checks. **The live
   `demo-results.json` (chain 44005) was backed up before the dry-runs and
   restored byte-identical afterwards (md5 `384f82c41a2b2dce18f07f421db61254`).**
+
+### Post-audit redeploy update (3 Dec 2026)
+
+The fixed code was redeployed live at
+`0x8415ef3c57c6f7aafd083555ef683f010e6e3c38` (deploy tx
+`0x6aafe1aacb7f73bfa1f31297788d6b39db5b34194b3eb2807721c435e9852cdd`, block
+4725739) and demoed with 0.50 + 0.25 tUSD8 payments. All four negative cases
+reverted, the session was revoked, and independent RPC verification confirmed
+the payer preserved exactly 0.75 tUSD8. See
+`verification-fixed-2026-12-03.json`. Earlier statements in this audit that
+redeploy was pending describe the state at audit/fix time on 2 Dec 2026.

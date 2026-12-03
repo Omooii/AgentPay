@@ -106,15 +106,14 @@
 5. ~~Tatang creates GitHub repo `AgentPay` → push contents → enable Pages~~
    DONE 2 Dec 09:01–09:09 WIB (repo created by Tatang; 23 files pushed;
    Pages live at https://omooii.github.io/AgentPay/).
-6. **OWNER DECISION PENDING: redeploy the fixed contract + re-demo size.**
-   Options: (a) redeploy + small re-demo `DEMO_INV1=1.00 DEMO_INV2=0.50`
-   (spends exactly the remaining 1.50 tUSD8, zero margin); (b) redeploy only,
-   keep the original live demo as evidence and note the redeploy in the README.
-   The re-demo script needs no code change for (a) — proven on anvil.
-7. Re-record the demo video if a live re-demo happens (the video shows the
-   pre-fix deployment); re-push the fixed code to GitHub either way.
-8. Prepare DoraHacks submission package (repo link, demo link, video, docs);
-   DO NOT submit without Tatang's explicit approval for that submission.
+6. ~~Owner decision: redeploy fixed contract + re-demo size~~ DONE 3 Dec 2026:
+   Tatang approved the smaller 0.50 + 0.25 tUSD8 demo, preserving 0.75 tUSD8.
+7. ~~Record final demo video using fixed-contract proof~~ DONE 3 Dec 2026:
+   `demo-final/agentpay-final-live-demo-2026-12-03.mp4`; upload still pending
+   Tatang's action/approval.
+8. Prepare DoraHacks submission package (repo link, demo link, final video
+   link after upload, docs); DO NOT submit without Tatang's explicit approval
+   for that submission.
 9. Deadline: 11 Dec 2026 15:00 WIB. Judging 12–14 Dec. Demo Day 15 Dec.
 
 ## Known residual risks
@@ -141,3 +140,67 @@
   count, dashboard `getPayment`/clone URL, concept/checklist status, and
   tap/NFC simulation limits. No redeploy, testnet transaction, or DoraHacks
   submission was made.
+
+## Fixed redeploy + small live demo — DONE 3 Dec 2026
+
+- Tatang changed the plan because the faucet route could not be used again,
+  then explicitly approved redeploying the fixed contract and running a small
+  live demo of **0.50 + 0.25 = 0.75 tUSD8**, preserving the remaining
+  **0.75 tUSD8**.
+- Pre-spend live verification: chain 44005, block 4725721, task-wallet nonce 8,
+  **0.8980280724 tQDAY / 1.50 tUSD8**. Full Foundry fork suite re-run before
+  deployment: **42 passed, 0 failed, 0 skipped**.
+- Original evidence preserved before scripts overwrote the working files:
+  `agentpay.config.pre-fix-2026-12-02.json` and
+  `demo-results.pre-fix-2026-12-02.json` (demo md5
+  `384f82c41a2b2dce18f07f421db61254`).
+- **Fixed AgentPay deployed once:**
+  `0x8415ef3c57c6f7aafd083555ef683f010e6e3c38`, deploy tx
+  `0x6aafe1aacb7f73bfa1f31297788d6b39db5b34194b3eb2807721c435e9852cdd`,
+  block 4725739, gas 1,116,475. Log: `deploy-fixed-2026-12-03.log`.
+- **Fixed demo full live pass:** agent
+  `0x8Bc2a0d5eF81e34bdB641BCc3bB4cba7B29bCf7f`, merchant
+  `0x9cB3FC3Bcd7C68d51f061141b8Aea3eaecaeb7Fb`, session #1 (cap 10.00 /
+  max 5.00 tUSD8, merchant-only, 7 days). Fund agent
+  `0xa5c867de2d2823119a216792e3b4a89b37582beee022e8eaa0bf15981d94db7e`;
+  create session
+  `0xd6e0471eed9c89e66e9ba96af8b96a421af1f025beb8e7a665af246a92b09204`;
+  approve
+  `0x44fa7ac89d9bca5117be1cc6b7addc02f50ac0973f47e02bc5aab77c6abbfc21`;
+  invoice #1 0.50 paid
+  `0x6b141c015a1db47943eeb7a24182577d0856209af12476c62102bb48f58da62b`;
+  invoice #2 0.25 paid
+  `0x42f77829221512ab3bfc0aaff893ce0f32b5e56cad067cc5c8ba418e4fa6d129`;
+  revoke
+  `0x7a17617949cb173063b0cae66a5d27d8356217db7582412dfd2631391a0f000f`.
+  Negative cases all reverted: `AlreadyPaid`, `ExceedsPerPaymentCap`,
+  `BadSignature`, `SessionIsRevoked`. Log: `demo-fixed-2026-12-03.log`.
+- Independent RPC verification (`verification-fixed-2026-12-03.json`): all 7
+  deploy/demo receipts succeeded; contract code 4,904 bytes; token matches
+  tUSD8; session #1 spent 0.75 / 10.00 and revoked; both payment records paid
+  (0.50 and 0.25); merchant received 0.75 tUSD8; payer reserve exactly
+  **0.75 tUSD8**; payer final **0.846316288 tQDAY**. Agent retained
+  0.0494741744 tQDAY gas. Remaining allowance to fixed AgentPay is 9.25 tUSD8,
+  but the demo session is revoked.
+- Current working evidence: `agentpay.config.json`, `demo-results.json`, plus
+  named copies `agentpay.config.fixed-2026-12-03.json` and
+  `demo-results.fixed-2026-12-03.json`. README/dashboard/CONCEPT/checklist
+  updated locally to distinguish fixed vs original pre-fix deployments.
+- **Final live demo video built 3 Dec 2026** after Tatang approved continuing
+  carefully with yesterday's style and new content:
+  `demo-final/agentpay-final-live-demo-2026-12-03.mp4` (68.840s, 1280×720,
+  H.264 24 fps + AAC mono 24 kHz, 1,738,930 bytes). It keeps the tap-to-AI-
+  machine concept clearly labelled as simulation/not built hardware, centers
+  the fixed-contract 0.50 + 0.25 tUSD8 live proof, shows all four rejection
+  cases, real code lines, 42 fork tests, and exact AI-assisted self-audit
+  wording. Tatang photo presenter inset is static; no fake lip-sync.
+  Representative frames were extracted and visually inspected; one closing
+  text overflow and one wallet-label touch were fixed and rechecked.
+  Narration/honesty notes: `demo-final/NARRATION-AND-HONESTY.md`.
+  Final YouTube copy: `demo-final/YOUTUBE-COPY-FINAL.md`.
+  No YouTube upload, DoraHacks submission, blockchain transaction, or reserve
+  spend was made while building the final video.
+- Next: push updated evidence/docs/dashboard, Tatang uploads/reviews the final
+  video, verify DoraHacks fields, then Tatang reviews and explicitly approves
+  the exact submission. Do not spend the preserved 0.75 tUSD8 without
+  Tatang's approval.

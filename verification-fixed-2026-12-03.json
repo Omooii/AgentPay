@@ -1,0 +1,182 @@
+{
+  "verifiedAt": "2026-12-02T23:53:16.143Z",
+  "chainId": 44005,
+  "block": "4725796",
+  "agentPay": "0x8415ef3c57c6f7aafd083555ef683f010e6e3c38",
+  "deployTx": "0x6aafe1aacb7f73bfa1f31297788d6b39db5b34194b3eb2807721c435e9852cdd",
+  "deployBlock": 4725739,
+  "codeBytes": 4904,
+  "token": "0x456569838f1d43009A91ebA4263147Afd7233483",
+  "sessionCounter": "1",
+  "payer": "0x0f9C24dF885e525586dC3290255847F16a467adA",
+  "agent": "0x8Bc2a0d5eF81e34bdB641BCc3bB4cba7B29bCf7f",
+  "merchant": "0x9cB3FC3Bcd7C68d51f061141b8Aea3eaecaeb7Fb",
+  "session": {
+    "payer": "0x0f9C24dF885e525586dC3290255847F16a467adA",
+    "agent": "0x8Bc2a0d5eF81e34bdB641BCc3bB4cba7B29bCf7f",
+    "merchant": "0x9cB3FC3Bcd7C68d51f061141b8Aea3eaecaeb7Fb",
+    "capTotal": "10000000",
+    "capPerPayment": "5000000",
+    "spent": "750000",
+    "expiresAt": "1796860356",
+    "revoked": true
+  },
+  "payments": [
+    {
+      "paid": true,
+      "payer": "0x0f9C24dF885e525586dC3290255847F16a467adA",
+      "merchant": "0x9cB3FC3Bcd7C68d51f061141b8Aea3eaecaeb7Fb",
+      "agent": "0x8Bc2a0d5eF81e34bdB641BCc3bB4cba7B29bCf7f",
+      "amount": "500000",
+      "paidAt": "1796255563"
+    },
+    {
+      "paid": true,
+      "payer": "0x0f9C24dF885e525586dC3290255847F16a467adA",
+      "merchant": "0x9cB3FC3Bcd7C68d51f061141b8Aea3eaecaeb7Fb",
+      "agent": "0x8Bc2a0d5eF81e34bdB641BCc3bB4cba7B29bCf7f",
+      "amount": "250000",
+      "paidAt": "1796255567"
+    }
+  ],
+  "receipts": [
+    {
+      "step": "deploy",
+      "hash": "0x6aafe1aacb7f73bfa1f31297788d6b39db5b34194b3eb2807721c435e9852cdd",
+      "status": "success",
+      "blockNumber": "4725739",
+      "from": "0x0f9c24df885e525586dc3290255847f16a467ada",
+      "to": null,
+      "contractAddress": "0x8415ef3c57c6f7aafd083555ef683f010e6e3c38",
+      "gasUsed": "1116475",
+      "valueWei": "0"
+    },
+    {
+      "step": "fund-agent",
+      "hash": "0xa5c867de2d2823119a216792e3b4a89b37582beee022e8eaa0bf15981d94db7e",
+      "status": "success",
+      "blockNumber": "4725757",
+      "from": "0x0f9c24df885e525586dc3290255847f16a467ada",
+      "to": "0x8bc2a0d5ef81e34bdb641bcc3bb4cba7b29bcf7f",
+      "contractAddress": null,
+      "gasUsed": "21000",
+      "valueWei": "50000000000000000"
+    },
+    {
+      "step": "create-session",
+      "hash": "0xd6e0471eed9c89e66e9ba96af8b96a421af1f025beb8e7a665af246a92b09204",
+      "status": "success",
+      "blockNumber": "4725759",
+      "from": "0x0f9c24df885e525586dc3290255847f16a467ada",
+      "to": "0x8415ef3c57c6f7aafd083555ef683f010e6e3c38",
+      "contractAddress": null,
+      "gasUsed": "185827",
+      "valueWei": "0"
+    },
+    {
+      "step": "approve",
+      "hash": "0x44fa7ac89d9bca5117be1cc6b7addc02f50ac0973f47e02bc5aab77c6abbfc21",
+      "status": "success",
+      "blockNumber": "4725762",
+      "from": "0x0f9c24df885e525586dc3290255847f16a467ada",
+      "to": "0x456569838f1d43009a91eba4263147afd7233483",
+      "contractAddress": null,
+      "gasUsed": "55580",
+      "valueWei": "0"
+    },
+    {
+      "step": "Invoice #1 paid",
+      "hash": "0x6b141c015a1db47943eeb7a24182577d0856209af12476c62102bb48f58da62b",
+      "status": "success",
+      "blockNumber": "4725765",
+      "from": "0x8bc2a0d5ef81e34bdb641bcc3bb4cba7b29bcf7f",
+      "to": "0x8415ef3c57c6f7aafd083555ef683f010e6e3c38",
+      "contractAddress": null,
+      "gasUsed": "236190",
+      "valueWei": "0"
+    },
+    {
+      "step": "Invoice #2 paid",
+      "hash": "0x42f77829221512ab3bfc0aaff893ce0f32b5e56cad067cc5c8ba418e4fa6d129",
+      "status": "success",
+      "blockNumber": "4725768",
+      "from": "0x8bc2a0d5ef81e34bdb641bcc3bb4cba7b29bcf7f",
+      "to": "0x8415ef3c57c6f7aafd083555ef683f010e6e3c38",
+      "contractAddress": null,
+      "gasUsed": "201998",
+      "valueWei": "0"
+    },
+    {
+      "step": "revoke-session",
+      "hash": "0x7a17617949cb173063b0cae66a5d27d8356217db7582412dfd2631391a0f000f",
+      "status": "success",
+      "blockNumber": "4725772",
+      "from": "0x0f9c24df885e525586dc3290255847f16a467ada",
+      "to": "0x8415ef3c57c6f7aafd083555ef683f010e6e3c38",
+      "contractAddress": null,
+      "gasUsed": "47605",
+      "valueWei": "0"
+    }
+  ],
+  "balances": {
+    "payer": {
+      "tQDAY": "0.846316288",
+      "tQDAYWei": "846316288000000000",
+      "tUSD8": "0.75",
+      "tUSD8Raw": "750000"
+    },
+    "agent": {
+      "tQDAY": "0.0494741744",
+      "tQDAYWei": "49474174400000000",
+      "tUSD8": "0",
+      "tUSD8Raw": "0"
+    },
+    "merchant": {
+      "tQDAY": "0",
+      "tQDAYWei": "0",
+      "tUSD8": "0.75",
+      "tUSD8Raw": "750000"
+    }
+  },
+  "allowance": {
+    "raw": "9250000",
+    "tUSD8": "9.25"
+  },
+  "negatives": [
+    {
+      "label": "Double-pay invoice #1",
+      "expected": "AlreadyPaid",
+      "reverted": true,
+      "detail": "The contract function \"payInvoice\" reverted."
+    },
+    {
+      "label": "Over per-payment cap (6.00 > 5.00)",
+      "expected": "ExceedsPerPaymentCap",
+      "reverted": true,
+      "detail": "The contract function \"payInvoice\" reverted."
+    },
+    {
+      "label": "Tampered amount (2.50 → 2.60)",
+      "expected": "BadSignature",
+      "reverted": true,
+      "detail": "The contract function \"payInvoice\" reverted."
+    },
+    {
+      "label": "Pay after revoke",
+      "expected": "SessionIsRevoked",
+      "reverted": true,
+      "detail": "The contract function \"payInvoice\" reverted."
+    }
+  ],
+  "checks": {
+    "allReceiptsSuccess": true,
+    "deployContractMatches": true,
+    "tokenMatches": true,
+    "sessionSpent075": true,
+    "sessionRevoked": true,
+    "payment1Paid050": true,
+    "payment2Paid025": true,
+    "payerReserve075": true,
+    "merchantReceived075": true
+  }
+}

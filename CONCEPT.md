@@ -107,5 +107,7 @@ A user creates a **scoped session** for an agent, on-chain:
   simulation, not built NFC hardware; final video follows redeploy/re-demo.
 - Public repo: https://github.com/Omooii/AgentPay · Dashboard:
   https://omooii.github.io/AgentPay/
-- Current status: live deployment is pre-fix; fixed repo code passes 42/42
-  fork tests and is not live yet. Submission deadline: 11 Dec 2026, 15:00 WIB.
+- Current status: fixed contract is live at
+  `0x8415ef3c57c6f7aafd083555ef683f010e6e3c38`; fixed repo code passes 42/42
+  fork tests and the fixed demo paid 0.50 + 0.25 tUSD8. Submission deadline:
+  11 Dec 2026, 15:00 WIB.

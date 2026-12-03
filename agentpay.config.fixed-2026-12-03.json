@@ -1,0 +1,10 @@
+{
+  "agentPay": "0x8415ef3c57c6f7aafd083555ef683f010e6e3c38",
+  "chainId": 44005,
+  "rpc": "https://rpc-test.qday.info",
+  "explorer": "https://explorer-test.qday.info",
+  "tusd8": "0x456569838f1d43009A91ebA4263147Afd7233483",
+  "deployTx": "0x6aafe1aacb7f73bfa1f31297788d6b39db5b34194b3eb2807721c435e9852cdd",
+  "deployBlock": 4725739,
+  "deployedAt": "2026-12-02T23:52:18.545Z"
+}
